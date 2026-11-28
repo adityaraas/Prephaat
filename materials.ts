@@ -64,5 +64,5 @@ export async function deleteMaterial(accountId: number, id: number) {
 export async function promoteToFaculty(accountId: number, code: string) {
   const expected = (process.env.FACULTY_INVITE ?? "prephaat-faculty").trim();
   if (!code || code !== expected) throw new Error("Invalid faculty invite code");
-  await sql`UPDATE accounts SET role = 'faculty' WHERE id = ${accountId}`;
+  await sql`UPDATE accounts SET role = 'faculty' WHERE id = ${accountId} AND role = 'student'`;
 }

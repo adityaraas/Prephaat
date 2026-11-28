@@ -27,13 +27,22 @@ const StudyProgress = (() => {
     try { localStorage.setItem(key, JSON.stringify(days)); storageOK = true; } catch { storageOK = false; }
     render();
   }
+  function activityDays() {
+    const activity=Object.fromEntries(Object.entries(days).map(([date,items])=>[date,[...items]]));
+    if(typeof PlannerStore!=='undefined'&&PlannerStore.isReady()) {
+      for(const [date,checks] of Object.entries(PlannerStore.snapshot().checks)) {
+        activity[date]=[...(activity[date]||[]).filter(item=>!/^block:[0-3]$/.test(item)),...checks.map(index=>`block:${index}`)];
+      }
+    }
+    return activity;
+  }
   function snapshot(now = new Date()) {
-    const today = dateKey(now);
-    const count = date => (days[date] || []).length;
+    const today=dateKey(now),activity=activityDays();
+    const count = date => (activity[date] || []).length;
     let streak = 0, cursor = count(today) ? now : shift(now,-1);
     while (count(dateKey(cursor))) { streak++; cursor = shift(cursor,-1); }
     const cells = Array.from({length:84}, (_, i) => {const date = dateKey(shift(now,i-83)); return {date,count:count(date)};});
-    const lessons = new Set(Object.values(days).flat().filter(x => /^(lesson|chapter):/.test(x)));
+    const lessons = new Set(Object.values(activity).flat().filter(x => /^(lesson|chapter):/.test(x)));
     return {streak,cells,week:cells.slice(-7).filter(c => c.count).length,lessons:lessons.size,
       subjects:subjects.map(id=>({id,count:[...lessons].filter(x=>x.startsWith(id === 'environment-book' ? 'chapter:environment:' : id === 'economy-book' ? 'chapter:economy:' : `lesson:${id}:`)).length}))};
   }
@@ -45,13 +54,14 @@ const StudyProgress = (() => {
     host.onclick = event => {
       const date = event.target.closest('[data-consistency-date]')?.dataset.consistencyDate;
       if (!date) return;
-      const labels = ['Foundation study','Recall & revision','News brief','Question practice','Breaks'];
-      document.getElementById('consistency-detail').textContent = `${date}: ` + ((days[date] || []).map(item=>item.startsWith('block:')?labels[Number(item.split(':')[1])]:item.startsWith('chapter:environment:') ? item.replace('chapter:environment:', 'Environment preview · chapter ') : item.startsWith('chapter:economy:') ? item.replace('chapter:economy:', 'Economics · chapter ') :item.startsWith('lesson:governance:') ? item.replace('lesson:governance:', 'Governance · chapter ') : item.startsWith('lesson:ir:') ? item.replace('lesson:ir:', 'IR · chapter ') : item.replace('lesson:','').replace(':',' · day ')).join(', ') || 'No completed activities.');
+      const cloud=typeof PlannerStore!=='undefined'&&PlannerStore.isReady()&&Object.hasOwn(PlannerStore.snapshot().checks,date);const labels=cloud?['Current affairs digest','MCQ practice','Mains answer','Flashcards','Preparation task']:['Foundation study','Recall & revision','News brief','Question practice','Breaks'];
+      document.getElementById('consistency-detail').textContent = `${date}: ` + ((activityDays()[date] || []).map(item=>item.startsWith('block:')?labels[Number(item.split(':')[1])]:item.startsWith('chapter:environment:') ? item.replace('chapter:environment:', 'Environment preview · chapter ') : item.startsWith('chapter:economy:') ? item.replace('chapter:economy:', 'Economics · chapter ') :item.startsWith('lesson:governance:') ? item.replace('lesson:governance:', 'Governance · chapter ') : item.startsWith('lesson:ir:') ? item.replace('lesson:ir:', 'IR · chapter ') : item.replace('lesson:','').replace(':',' · day ')).join(', ') || 'No completed activities.');
     };
   }
   document.addEventListener('change', event => {
     if (event.target.matches('[data-prep-check]')) record(`block:${event.target.dataset.prepCheck}`, event.target.checked);
   });
   document.getElementById('profile-menu')?.addEventListener('toggle', render);
+  if(typeof window!=='undefined')window.addEventListener('planner-store-change',()=>{if(key)render();});
   return {setAccount,record,snapshot,isComplete:item=>Object.values(days).some(items=>items.includes(item))};
 })();

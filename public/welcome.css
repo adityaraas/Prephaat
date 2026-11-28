@@ -25,13 +25,12 @@
   .welcome-orbit li { left:0; top:0; transform:none; offset-path:ellipse(36% 37% at 50% 50%); offset-rotate:0deg; animation:welcome-orbit 30s linear var(--delay) infinite; }
   @keyframes welcome-orbit { from { offset-distance:0%; } to { offset-distance:100%; } }
 }
-.welcome-ticker { display:flex; align-items:stretch; min-width:0; border:1px solid #ffb2ba55; border-radius:9px; background:#b3122d; color:#fff; }
-.welcome-ticker h2 { flex:none; display:grid; align-items:center; margin:0; padding:9px 13px; border-right:1px solid #ffffff48; color:#fff; font:800 clamp(12px,1.25vw,16px)/1.2 system-ui,sans-serif; white-space:nowrap; }
-.welcome-ticker-window { min-width:0; flex:1; overflow-x:auto; border-radius:0 9px 9px 0; }
+.welcome-ticker { min-width:0; border:1px solid #ffc16b; border-radius:9px; background:#ffad35; color:#172337; }
+.welcome-ticker-window { overflow-x:auto; border-radius:inherit; }
 .welcome-ticker-track { display:flex; width:max-content; }
 .welcome-ticker-headlines { display:flex; gap:0; flex:0 0 auto; padding:0; margin:0; list-style:none; }
-.welcome-ticker-headlines li { padding:10px 20px; color:#fff; font-size:clamp(17px,2vw,26px); font-weight:900; line-height:1.4; white-space:nowrap; }
-.welcome-ticker-track[data-loop] { animation:welcome-scroll 28s linear infinite; }
+.welcome-ticker-headlines li { padding:10px 20px; font-size:clamp(17px,2vw,26px); font-weight:900; line-height:1.4; white-space:nowrap; }
+.welcome-ticker-track[data-loop] { animation:welcome-scroll 36s linear infinite; }
 .welcome-ticker-window:has([data-loop]) { overflow:hidden; }
 @keyframes welcome-scroll { from { transform:translateX(0); } to { transform:translateX(-50%); } }
 .welcome-stage:hover .welcome-orbit li,
@@ -50,7 +49,6 @@
   .welcome-orbit li { min-height:32px; padding-inline:7px; }
   .welcome-orbit li:nth-child(2), .welcome-orbit li:nth-child(6) { min-width:43px; padding-inline:4px; }
   .welcome-stage { border-radius:14px; }
-  .welcome-ticker h2 { padding-inline:8px; }
   .welcome-ticker-headlines li { padding-inline:12px; }
 }
 @media(prefers-reduced-motion:reduce) {

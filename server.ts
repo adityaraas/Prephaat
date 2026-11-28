@@ -28,10 +28,11 @@ import {
 } from "./google.ts";
 import { SURVEY_KEYS, signedGetUrl } from "./storage.ts";
 import { answerChat } from "./chat.ts";
-import { EditorialError, getEditorialAnalysis, getEditorialCatalog, getEditorialDiagramKey } from "./editorials.ts";
-
+import { parseAnswerInput, reviewAnswer, ReviewError } from "./answer-review.ts";
+import { isStaff, staffOnlyRoute } from './roles.ts';
+import { plannerRead, plannerMutation, PlannerError } from './planner.ts';
 import { getSyllabusTree, contentSyllabusTags, validateSyllabusTag, SyllabusError } from './syllabus.ts';
-import { syllabusOverview, saveTopicStatus, topicResources, answerTopicQuestion } from './syllabus-page.ts';
+import { EditorialError, getEditorialAnalysis, getEditorialCatalog, getEditorialDiagramKey } from "./editorials.ts";
 
 const PORT = Number(process.env.PORT) || 3000;
 const publicDir = join(import.meta.dirname, "public");
@@ -66,7 +67,32 @@ const pages: Record<string, string> = {
   "/test": "home.html",
   "/study": "home.html",
   "/faculty": "faculty.html",
+  "/records": "records.html",
+  "/answer-writing": "answer-writing.html",
+  "/break": "break.html",
 };
+
+const answerReviews = new Map<number, number>();
+function readAnswerJson(req: IncomingMessage): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    let size = 0, exceeded = false;
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > 17 * 1024 * 1024) {
+        if (!exceeded) reject(new ReviewError('Keep uploads together under 12 MB.', 413));
+        exceeded = true; chunks.length = 0;
+      } else if (!exceeded) chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (exceeded) return;
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+      catch { reject(new ReviewError('Invalid submission. Please retry.')); }
+    });
+    req.on('error', reject);
+    req.on('aborted', () => reject(new ReviewError('Upload interrupted.')));
+  });
+}
 
 function send(
   res: ServerResponse,
@@ -176,8 +202,8 @@ async function requireAccount(req: IncomingMessage, res: ServerResponse) {
 async function requireFaculty(req: IncomingMessage, res: ServerResponse) {
   const account = await requireAccount(req, res);
   if (!account) return null;
-  if (account.role !== "faculty") {
-    send(res, 403, { error: "Faculty access only" });
+  if (!isStaff(account.role)) {
+    send(res, 403, { error: "Faculty or admin access only" });
     return null;
   }
   return account;
@@ -186,18 +212,9 @@ async function requireFaculty(req: IncomingMessage, res: ServerResponse) {
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
-    if (['/api/syllabus','/api/syllabus/status','/api/syllabus/resources','/api/syllabus/answer'].includes(url.pathname)) {
-      const account=await requireAccount(req,res);if(!account)return;
-      try {
-        if(req.method==='GET'&&url.pathname==='/api/syllabus')send(res,200,await syllabusOverview(account.id,url.searchParams.get('exam')));
-        else if(req.method==='GET'&&url.pathname==='/api/syllabus/resources')send(res,200,await topicResources(url.searchParams.get('node')??'',url.searchParams.get('kind')??''));
-        else if(req.method==='PUT'&&url.pathname==='/api/syllabus/status')send(res,200,await saveTopicStatus(account.id,asObject(await readJson(req,8192))));
-        else if(req.method==='POST'&&url.pathname==='/api/syllabus/answer')send(res,200,await answerTopicQuestion(account.id,asObject(await readJson(req,8192))));
-        else send(res,405,{error:'Method not allowed'});
-      } catch(error) {
-        if(error instanceof SyllabusError)send(res,error.status,{error:error.message});else throw error;
-      }
-      return;
+    // Gate both page aliases and direct HTML URLs before serving files or API data.
+    if (staffOnlyRoute(req.method ?? 'GET', url.pathname, url.searchParams)) {
+      if (!(await requireFaculty(req, res))) return;
     }
     if (req.method === 'GET' && ['/api/syllabus-tree','/api/syllabus-tags'].includes(url.pathname)) {
       if (!(await requireAccount(req,res))) return;
@@ -211,6 +228,24 @@ const server = createServer(async (req, res) => {
       return;
     }
 
+    if (url.pathname === '/api/planner' || url.pathname.startsWith('/api/planner/')) {
+      const account = await requireAccount(req,res);
+      if (!account) return;
+      if(req.headers['x-planner-account']&&req.headers['x-planner-account']!==String(account.id)) {
+        send(res,409,{error:'The signed-in account changed. Sign in again to sync your planner.'});
+        return;
+      }
+      try {
+        if(req.method==='GET') send(res,200,await plannerRead(account.id,url.pathname));
+        else if(['POST','PATCH','PUT','DELETE'].includes(req.method??'')) {
+          const body=asObject(await readJson(req,65536));
+          send(res,200,await plannerMutation(account.id,req.method!,url.pathname,body));
+        } else send(res,405,{error:'Planner operation not supported.'});
+      } catch(error) {
+        send(res,error instanceof PlannerError || error instanceof SyllabusError?error.status:503,{error:error instanceof PlannerError || error instanceof SyllabusError?error.message:'Planner could not sync. Your changes remain queued; please retry.'});
+      }
+      return;
+    }
 
     if (req.method === "GET" && url.pathname === "/api/auth/google") {
       if (!googleConfigured()) {
@@ -253,10 +288,10 @@ const server = createServer(async (req, res) => {
       try {
         const { name, mobileNo, email, password } = parseSignup(await readJson(req));
         const passwordHash = await hashPassword(password);
-        const [account] = await sql<Array<{ id: number; name: string; email: string; mobile_no: string }>>`
+        const [account] = await sql<Array<{ id: number; name: string; email: string; mobile_no: string; role: 'student' }>>`
           INSERT INTO accounts (name, mobile_no, email, password_hash)
           VALUES (${name}, ${mobileNo}, ${email}, ${passwordHash})
-          RETURNING id, name, email, mobile_no
+          RETURNING id, name, email, mobile_no, role
         `;
         const token = await createSession(account.id);
         send(res, 201, { account: publicAccount(account) }, undefined, {
@@ -278,8 +313,8 @@ const server = createServer(async (req, res) => {
     if (req.method === "POST" && url.pathname === "/api/login") {
       try {
         const { email, password } = parseLogin(await readJson(req));
-        const [account] = await sql<Array<{ id: number; name: string; email: string; mobile_no: string | null; password_hash: string | null }>>`
-          SELECT id, name, email, mobile_no, password_hash
+        const [account] = await sql<Array<{ id: number; name: string; email: string; mobile_no: string | null; password_hash: string | null; role: import('./roles.ts').AccountRole }>>`
+          SELECT id, name, email, mobile_no, password_hash, role
           FROM accounts
           WHERE email = ${email}
         `;
@@ -466,12 +501,12 @@ const server = createServer(async (req, res) => {
     }
 
     if (req.method === "POST" && url.pathname === "/api/faculty/claim") {
-      const account = await requireAccount(req, res);
+      const account = await requireFaculty(req, res);
       if (!account) return;
       try {
         const body = asObject(await readJson(req));
         await promoteToFaculty(account.id, String(body.code ?? "").trim());
-        send(res, 200, { ok: true, role: "faculty" });
+        send(res, 200, { ok: true, role: account.role });
       } catch (err) {
         send(res, 400, { error: err instanceof Error ? err.message : "Could not claim faculty" });
       }
@@ -527,7 +562,7 @@ const server = createServer(async (req, res) => {
     }
 
     if (req.method === "GET" && url.pathname === "/api/users") {
-      if (!(await requireAccount(req, res))) return;
+      if (!(await requireFaculty(req, res))) return;
       const rows = await sql<UserRow[]>`
         SELECT id, "User_name", "DOB", "Mobile no"
         FROM user_details
@@ -538,7 +573,7 @@ const server = createServer(async (req, res) => {
     }
 
     if (req.method === "POST" && url.pathname === "/api/users") {
-      if (!(await requireAccount(req, res))) return;
+      if (!(await requireFaculty(req, res))) return;
       try {
         const { userName, dob, mobile } = parseUserDetails(await readJson(req));
         const [row] = await sql<UserRow[]>`
@@ -588,6 +623,26 @@ const server = createServer(async (req, res) => {
           official: "https://www.indiabudget.gov.in/economicsurvey/doc/echapter.pdf",
         });
       }
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/answer-review') {
+      const account = await requireAccount(req, res);
+      if (!account) return;
+      if (req.headers.origin && new URL(req.headers.origin).host !== url.host) {
+        send(res, 403, { error:'Please submit from this website.' }); return;
+      }
+      const now = Date.now();
+      for (const [id, until] of answerReviews) if (until < now) answerReviews.delete(id);
+      if (answerReviews.has(account.id)) { send(res, 429, { error:'Please wait before requesting another review.' }); return; }
+      answerReviews.set(account.id, now + 120000);
+      try {
+        const input = parseAnswerInput(await readAnswerJson(req));
+        const review = await reviewAnswer(input);
+        send(res, 200, { review });
+      } catch (error) {
+        send(res, error instanceof ReviewError ? error.status : 502, { error: error instanceof ReviewError ? error.message : 'The review timed out or could not connect. Please retry.' });
+      } finally { answerReviews.set(account.id, Date.now() + 10000); }
       return;
     }
 

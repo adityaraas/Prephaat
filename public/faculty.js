@@ -119,5 +119,5 @@ mineEl.addEventListener("click", async (event) => {
   const session = await me();
   if (!session) return;
   SiteProfile.setAccount(session.account);
-  if (session.account.role === "faculty") showFaculty();
+  if (session.account.role === "faculty" || session.account.role === "admin") showFaculty();
 })();

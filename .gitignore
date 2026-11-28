@@ -16,3 +16,6 @@ tmp/editorial-*.xml
 /output/
 /study material/
 /*.pdf
+
+/outputs/
+__pycache__/

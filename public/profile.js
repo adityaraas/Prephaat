@@ -3,12 +3,13 @@ const SiteProfile = (() => {
   function setAccount(account) {
     if (typeof StudyProgress !== 'undefined') StudyProgress.setAccount(account);
     const values = { who: account.name, "profile-name": account.name, "profile-email": account.email,
-      "profile-detail-email": account.email, "profile-role": account.role === "faculty" ? "Faculty" : "Student",
+      "profile-detail-email": account.email, "profile-role": account.role === "admin" ? "Admin" : account.role === "faculty" ? "Faculty" : "Student",
       "profile-avatar": String(account.name || "My Profile").trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase() };
     for (const [id, value] of Object.entries(values)) {
       const element = document.getElementById(id);
       if (element) element.textContent = value || "—";
     }
+    window.dispatchEvent(new CustomEvent('site-account-change', { detail: account }));
   }
   document.addEventListener("click", (event) => { if (menu && !menu.contains(event.target)) menu.open = false; });
   document.addEventListener("keydown", (event) => {

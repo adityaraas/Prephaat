@@ -54,6 +54,13 @@ const before=context.location.hash;root.onchange({target:{matches:s=>s==='[data-
 await click({boosterOverview:''});assert.equal(context.location.hash,'#prelims-2025');assert.match(root.innerHTML,/Read on website/);
 const count=fetches;await click({boosterBook:'economy'});assert.equal(fetches,count,'Cached book fetched again');
 context.location.hash='#prelims-2025-polity-p10';await api.mount(root);assert.doesNotMatch(root.innerHTML,/rau[\u2019']s/i);assert.match(root.innerHTML,/NATIONAL POPULATION REGISTER/);
-const home=await readFile('public/home.js','utf8');assert.match(home,/label: "Prelims Booster 2025"/);assert.match(home,/PrelimsBooster.mount/);assert.match(home,/hash.startsWith\('prelims-2025'\)/);
-const html=await readFile('public/home.html','utf8');assert.match(html,/id="prelims-booster-board"/);assert.match(html,/prelims-booster.js/);assert.match(html,/prelims-booster.css/);
+const nav = await readFile('public/site-navigation.js', 'utf8');
+assert.match(nav, /\['prelims-2025', 'Prelims Booster 2025'\]/);
+const home = await readFile('public/home.js', 'utf8');
+assert.match(home, /PrelimsBooster\.mount/);
+assert.match(home, /hash\.startsWith\('prelims-2025'\)/);
+assert.match(home, /"prelims-2025": \["\/prelims-booster\.css[^"]*", "\/prelims-booster\.js/);
+const html = await readFile('public/home.html', 'utf8');
+assert.match(html, /id="prelims-booster-board"/);
+assert.doesNotMatch(html, /prelims-booster\.(?:js|css)/);
 console.log(`PASS: 7 subjects, 849 PDF pages, ${pageCount} complete web pages, ${lineCount} uniquely owned source lines, ${tables} native table regions and ${figures} diagrams. Cover-copy integrity, page assets, all-page rendering, subject switching, search, chapter navigation, deep links, original images, PDF viewer, downloads and caching pass.`);

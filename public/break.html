@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Break | Crack IAS</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/study.css"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/profile.css"><link rel="stylesheet" href="/chess.css?v=20261003-1"><link rel="stylesheet" href="/break.css?v=1"><script src="/theme.js" defer></script><script src="/site-navigation.js?v=20261102-break" defer></script></head>
+<body><header class="mast"><a class="brand" href="/home"><img src="/logo.svg" width="42" height="42" alt=""><strong>Crack IAS</strong></a><details class="profile-menu"><summary class="profile-trigger">My Profile</summary><div class="profile-popover"><crack-ias-account-nav></crack-ias-account-nav></div></details></header><crack-ias-nav></crack-ias-nav>
+<main class="break-page"><h1>Take a short break</h1><button type="button" class="cta" id="bored-chess-open" aria-haspopup="dialog" aria-controls="chess-overlay">Play chess</button></main>
+<div class="chess-overlay" id="chess-overlay" hidden>
+      <div class="chess-sheet" role="dialog" aria-modal="true" aria-labelledby="chess-title" aria-describedby="chess-status">
+        <div class="chess-top">
+          <div>
+            <span class="chess-eyebrow">A MOMENT TO THINK</span>
+            <h2 id="chess-title">Your next move.</h2>
+            <p class="meta" id="chess-status" role="status" aria-live="polite">You play White. Click or drag a piece.</p>
+          </div>
+          <div class="chess-actions">
+            <button type="button" class="ghost" id="chess-undo" disabled>Undo</button>
+            <button type="button" class="ghost" id="chess-new">New game</button>
+            <button type="button" class="ghost" id="chess-close">Close</button>
+          </div>
+        </div>
+        <div class="chess-board" id="chess-board"></div>
+        <div class="chess-files" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
+        <div class="chess-moves" id="chess-moves" aria-label="Move history">Your moves will appear here.</div>
+        <p class="meta chess-hint">You play White. Click or drag to move. Pawns promote to queens.</p>
+      </div>
+    </div>
+<script src="/chess-play.js?v=20261003-2"></script></body></html>

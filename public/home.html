@@ -1,31 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Crack IAS · Civil Services Prep</title>
     <link rel="icon" href="/logo.svg" />
     <link rel="stylesheet" href="/study.css?v=20261101-no-ask-1" />
-    <link rel="stylesheet" href="/resource-library.css" />
     <link rel="stylesheet" href="/history.css?v=20261024-4" />
-    <link rel="stylesheet" href="/mapping.css" />
-    <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/theme.css?v=20261102-browse-icons" />
     <link rel="stylesheet" href="/tests.css?v=20261129-test-contrast" />
-    <link rel="stylesheet" href="/editorials.css?v=20261004-2" />
     <link rel="stylesheet" href="/current-affairs.css?v=20261129-cards-index" />
     <link rel="stylesheet" href="/profile.css?v=20261003-1" />
-    <link rel="stylesheet" href="/chess.css?v=20261003-1" />
     <link rel="stylesheet" href="/geography-visuals.css?v=20261004-1" />
     <link rel="stylesheet" href="/study-visuals.css?v=20261004-2" />
     <link rel="stylesheet" href="/preparation.css?v=20261004-3" />
     <link rel="stylesheet" href="/workspace.css?v=20261025-2" />
     <link rel="stylesheet" href="/study-color.css?v=20261025-4" />
     <link rel="stylesheet" href="/ir-reader.css?v=20261025-5" />
-    <script src="/theme.js?v=20261028-analytics-1"></script>
-    <link rel="stylesheet" href="/prelims-booster.css?v=20261025-1" />
+    <script src="/theme.js?v=20261102-browse-icons"></script>
     <link rel="stylesheet" href="/readability.css?v=20261025-3" />
     <link rel="stylesheet" href="/today.css?v=20261028-2" />
-  <script src="/site-navigation.js" defer></script></head>
+  <script src="/site-navigation.js?v=20261102-break" defer></script></head>
   <body>
     <header class="mast">
       <a class="brand" href="/home">
@@ -35,7 +30,6 @@
           <span>UPSC · BPSC in quick bites</span>
         </div>
       </a>
-
       <div class="site-search" id="site-search">
         <label class="sr-only" for="site-search-input">Search study material</label>
         <input id="site-search-input" type="search" placeholder="Search notes, PYQ, current affairs…" autocomplete="off" />
@@ -50,7 +44,7 @@
           <div class="profile-popover">
             <div class="profile-identity"><span class="profile-avatar" id="profile-avatar" aria-hidden="true">MP</span><div><p id="who" class="who">My account</p><p id="profile-email" class="profile-email"></p></div></div>
             <details class="profile-user-details"><summary>User details</summary><dl><dt>Name</dt><dd id="profile-name">&mdash;</dd><dt>Email</dt><dd id="profile-detail-email">&mdash;</dd><dt>Account</dt><dd id="profile-role">&mdash;</dd></dl></details>
-            <nav class="profile-links" aria-label="Profile navigation"><a id="faculty-link" href="/faculty">Faculty Desk <span aria-hidden="true">&nearr;</span></a><a href="/records">Records <span aria-hidden="true">&nearr;</span></a></nav>
+            <crack-ias-account-nav data-provided-account></crack-ias-account-nav>
             <section id="profile-consistency" class="profile-consistency" aria-label="My study consistency"></section>
             <div id="profile-preferences" class="profile-preferences"></div>
             <button type="button" id="logout" class="profile-signout">Sign out</button><p id="profile-status" class="profile-email" role="status"></p>
@@ -58,37 +52,6 @@
         </details>
       </div>
     </header><crack-ias-nav></crack-ias-nav>
-
-    <details class="subject-browser"><summary>Browse subjects &amp; study tools</summary>
-    <div class="tabs-wrap">
-      <button type="button" class="bored-nav" id="bored-chess-open" title="Play chess" aria-label="Play chess against the computer" aria-haspopup="dialog" aria-controls="chess-overlay">
-        <svg class="chess-launch-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 27h17M10 23h13M11 23c0-5 2-8 6-10l-7 3-4-3 8-8V2l5 3c6 2 8 8 5 14l-1 4"/><circle cx="17" cy="9" r="1" fill="currentColor" stroke="none"/></svg>
-      </button>
-      <nav class="tabs" id="tabs" aria-label="Subjects"></nav>
-    </div>
-
-    </details>
-
-    <div class="chess-overlay" id="chess-overlay" hidden>
-      <div class="chess-sheet" role="dialog" aria-modal="true" aria-labelledby="chess-title" aria-describedby="chess-status">
-        <div class="chess-top">
-          <div>
-            <span class="chess-eyebrow">A MOMENT TO THINK</span>
-            <h2 id="chess-title">Your next move.</h2>
-            <p class="meta" id="chess-status" role="status" aria-live="polite">You play White. Click or drag a piece.</p>
-          </div>
-          <div class="chess-actions">
-            <button type="button" class="ghost" id="chess-undo" disabled>Undo</button>
-            <button type="button" class="ghost" id="chess-new">New game</button>
-            <button type="button" class="ghost" id="chess-close">Close</button>
-          </div>
-        </div>
-        <div class="chess-board" id="chess-board"></div>
-        <div class="chess-files" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
-        <div class="chess-moves" id="chess-moves" aria-label="Move history">Your moves will appear here.</div>
-        <p class="meta chess-hint">You play White. Click or drag to move. Pawns promote to queens.</p>
-      </div>
-    </div>
 
     <div class="layout">
       <main>
@@ -144,9 +107,7 @@
 
 
 
-    <script src="/prelims-booster.js?v=20261101"></script>
-    <script src="/resource-library.js"></script>
-    <script src="/study-progress.js?v=20261025-environment-1"></script>
+    <script src="/study-progress.js?v=20261102-planner-sync"></script>
     <script src="/study-emphasis.js?v=20261025-2"></script>
     <script src="/geography-visuals.js?v=20261004-1"></script>
     <script src="/study-visuals.js?v=20261004-2"></script>
@@ -154,14 +115,10 @@
     <script src="/history-source.js?v=20261028-catalog-1"></script>
     <script src="/ir-reader.js?v=20261028-catalog-1"></script>
     <script src="/history-plan.js?v=20261025-1"></script>
-    <script src="/mapping.js"></script>
-    <script src="/editorial-visuals.js?v=20261004-2"></script>
-    <script src="/editorials.js?v=20261004-3"></script>
     <script src="/profile.js?v=20261025-1"></script>
     <script src="/current-affairs-briefs.js?v=20261129-briefs"></script><script src="/current-affairs-language.js?v=20261129-briefs"></script><script src="/current-affairs-exam.js?v=20261129-briefs"></script><script src="/current-affairs-analysis.js?v=20261129-briefs"></script><script src="/current-affairs.js?v=20261129-cards-index"></script>
-    <script src="/today.js?v=20261129-retired-pages"></script>
+    <script src="/planner-store.js?v=20261102-sync"></script><script src="/today.js?v=20261129-briefs"></script>
     <script src="/question-timing.js?v=20261028-1"></script>
-    <script src="/home.js?v=20261129-retired-pages"></script>
-    <script src="/chess-play.js?v=20261003-2"></script>
+    <script src="/home.js?v=20261129-test-picker" defer></script>
   </body>
 </html>

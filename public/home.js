@@ -7,7 +7,6 @@ const quizTimerEl = document.getElementById("quiz-timer");
 const quizHistoryEl = document.getElementById("quiz-history");
 const quizHistoryContent = document.getElementById("quiz-history-content");
 const quizStagesEl = document.getElementById("quiz-stages");
-const tabsEl = document.getElementById("tabs");
 const pyqEl = document.getElementById("pyq");
 const pyqBoard = document.getElementById("pyq-board");
 const pyqExamEl = document.getElementById("pyq-exam");
@@ -21,7 +20,6 @@ const mappingEl = document.getElementById("mapping");
 
 let newsItems = [];
 let studyData = null;
-let resourceData = null;
 const testParams = new URLSearchParams(window.location.search);
 const testPage = window.location.pathname === "/test" || testParams.has("testId");
 if (testPage) {
@@ -42,8 +40,18 @@ let quizStage = "prelims";
 let quizPage = 0;
 let quizReview = null;
 let extraNotes = {};
+let extraNotesRequest;
+let searchIndexRequest;
 let quizHistoryLoaded = false;
 let quizHistoryRequest;
+
+function loadExtraNotes() {
+  extraNotesRequest ??= fetch("/data/extra-notes.json")
+    .then(response => response.ok ? response.json() : {})
+    .then(notes => { extraNotes = notes; })
+    .catch(() => { extraNotesRequest = undefined; });
+  return extraNotesRequest;
+}
 let pyqIndex = null;
 let pyqBanks = {};
 let pyqExam = "upsc";
@@ -216,25 +224,42 @@ async function requireSession() {
   return res.json();
 }
 
-function renderTabs() {
-  const items = [
-    { id: "preparation", label: "Preparation Desk" },
-    { id: "answer-writing", label: "Answer Writing" },
-    { id: "prelims-2025", label: "Prelims Booster 2025" },
-    { id: "current", label: "Current affairs" },
-    { id: "editorials", label: "Editorials" },
-    { id: "mapping", label: "Mapping" },
-    { id: "quiz", label: "Test yourself" },
-    { id: "pyq", label: "PYQ" },
-    { id: "survey", label: "Economic Survey" },
-    ...studyData.subjects.map(subject => ({ id: subject.id, label: subject.title })),
-  ];
-  tabsEl.innerHTML = items.map((item, index) => `<button type="button" data-tab="${item.id}" class="${index === 0 ? "on" : ""}">${SiteTheme.icon(item.id)}<span>${escapeHtml(item.label)}</span></button>`).join("");
+let activeTab;
+
+const toolAssets = {
+  "prelims-2025": ["/prelims-booster.css?v=20261025-1", "/prelims-booster.js?v=20261101"],
+  editorials: ["/editorials.css?v=20261004-2", "/editorial-visuals.js?v=20261004-2", "/editorials.js?v=20261004-3"],
+  mapping: ["/mapping.css", "/mapping.js"],
+};
+const assetRequests = new Map();
+
+function loadAsset(url) {
+  if (assetRequests.has(url)) return assetRequests.get(url);
+  const request = new Promise((resolve, reject) => {
+    const stylesheet = url.split("?")[0].endsWith(".css");
+    const element = document.createElement(stylesheet ? "link" : "script");
+    if (stylesheet) {
+      element.rel = "stylesheet";
+      element.href = url;
+    } else {
+      element.src = url;
+    }
+    element.onload = resolve;
+    element.onerror = () => {
+      element.remove();
+      assetRequests.delete(url);
+      reject(new Error("Study tool could not load."));
+    };
+    document.head.append(element);
+  });
+  assetRequests.set(url, request);
+  return request;
 }
 
-async function showTab(id, resource) {
+async function showTab(id) {
   if(id==='answer-writing'){location.href='/answer-writing.html';return;}
   if(id==='analytics'){location.href='/performance.html';return;}
+  activeTab = id;
   const isToday=id==='today';
   document.getElementById('today').hidden=!isToday;
   window.dispatchEvent(new CustomEvent('site-section-change', { detail: id }));
@@ -242,9 +267,6 @@ async function showTab(id, resource) {
   document.getElementById('preparation').hidden=!isPreparation;
   const isBooster=id==='prelims-2025';
   document.getElementById('prelims-booster').hidden=!isBooster;
-  for (const button of tabsEl.querySelectorAll("button")) {
-    button.classList.toggle("on", button.dataset.tab === id);
-  }
   const isNews = id === "current";
   const isEditorials = id === "editorials";
   document.getElementById("editorials").hidden = !isEditorials;
@@ -258,6 +280,19 @@ async function showTab(id, resource) {
   surveyEl.hidden = !isSurvey;
   mappingEl.hidden = !isMapping;
   subjectEl.hidden = isToday || isBooster || isPreparation || isNews || isEditorials || isQuiz || isPyq || isSurvey || isMapping;
+  const assets = Object.hasOwn(toolAssets, id) && toolAssets[id];
+  if (assets) {
+    try {
+      await Promise.all(assets.map(loadAsset));
+    } catch {
+      if (activeTab === id) {
+        const panel = document.getElementById(isBooster ? "prelims-booster" : id);
+        panel.firstElementChild.textContent = "Could not load this tool. Open another section, then try again.";
+      }
+      return;
+    }
+    if (activeTab !== id) return;
+  }
   if (isToday) {
     TodayDashboard.mount(document.getElementById("today-board"));
   } else if (isBooster) {
@@ -267,7 +302,7 @@ async function showTab(id, resource) {
   } else if (isNews) {
     await MonthlyCurrentAffairs.mount(document.getElementById("monthly-current-affairs"));
     newsItems = MonthlyCurrentAffairs.getSearchItems();
-    rebuildSearchIndex();
+    if (searchIndexRequest) rebuildSearchIndex();
   } else if (isEditorials) {
     await EditorialDesk.mount(document.getElementById("editorials-board"));
   } else if (isQuiz) {
@@ -280,7 +315,9 @@ async function showTab(id, resource) {
   } else if (isMapping) {
     MappingStudy.mount(document.getElementById("mapping-board"));
   } else if (!isNews) {
-    await renderSubject(id, resource);
+    await loadExtraNotes();
+    if (activeTab !== id) return;
+    await renderSubject(id);
   }
 }
 
@@ -597,7 +634,7 @@ function renderNcert(id, pack) {
     <div class="ncert-block">
       <h2>NCERT path · Class 6–12</h2>
       <p class="meta">${escapeHtml(pack.note)}</p>
-      <p class="meta">These revision notes follow older NCERT editions. Use the subject resource library above for the current publisher catalog; chapter titles and numbering may differ.</p>
+      <p class="meta">These revision notes follow older NCERT editions. Chapter titles and numbering may differ from current editions.</p>
       <div class="filters" id="ncert-filters">${chips}</div>
       ${chapters}
     </div>`;
@@ -618,7 +655,7 @@ function extraModulesHtml(id, heading = "More material") {
     .join("")}`;
 }
 
-async function renderSubject(id, resource) {
+async function renderSubject(id) {
   const subject = studyData.subjects.find((entry) => entry.id === id);
   if (!subject) return;
   if (id === 'governance') {
@@ -689,13 +726,11 @@ async function renderSubject(id, resource) {
     <p class="sources">Sources: ${escapeHtml(subject.sources.join(" · "))}</p>
     <p><button type="button" class="cta" data-open-quiz="${escapeHtml(subject.id)}">Start ${escapeHtml(subject.title)} quiz</button></p>
     ${facultyHtml}
-    <div id="subject-resources"></div>
     ${ncertHtml}
     ${extraHtml}
     <h2>Exam lens</h2>
     ${modules}
   `;
-  ResourceLibrary.mount(document.getElementById("subject-resources"), { subject: id, resource });
 }
 
 function testStartLink(id, label, accessibleName = label) {
@@ -978,16 +1013,6 @@ function rebuildSearchIndex() {
       });
     }
   }
-  for (const resource of resourceData?.resources ?? []) {
-    pushSearchDoc({
-      kind: "Study resource",
-      title: resource.title,
-      snippet: `${resource.provider} · ${resource.language}${resource.class ? ` · Class ${resource.class}` : ""}`,
-      body: [resource.description, ...resource.topics, ...resource.papers, ...resource.subjects].join(" "),
-      tab: resource.subjects[0],
-      resourceId: resource.id,
-    });
-  }
   for (const id of NCERT_IDS) {
     if (id === "current" || HistoryPlan.subjects.includes(id)) continue;
     const pack = ncertCache[id];
@@ -1125,6 +1150,12 @@ function runSearch(query) {
     list.innerHTML = "";
     return;
   }
+  if (!searchIndexRequest) {
+    rebuildSearchIndex();
+    searchIndexRequest = warmSearchIndex().then(() => {
+      if (!panel.hidden) runSearch(document.getElementById("site-search-input").value);
+    });
+  }
   const ranked = searchIndex
     .map((doc, idx) => ({ doc, idx, score: scoreSearchDoc(doc, raw, tokens) }))
     .filter((row) => row.score > 0)
@@ -1191,7 +1222,7 @@ async function openSearchResult(item) {
   }
   if (item.quizSubject) quizSubject = item.quizSubject;
   if (item.courseDay) history.replaceState(null, "", `#${item.tab === "history" ? "" : item.tab + "-"}day-${item.courseDay}`);
-  await showTab(item.tab, item.resourceId);
+  await showTab(item.tab);
   if (item.currentAffairId) MonthlyCurrentAffairs.openItem(item.currentAffairId);
   if (item.courseDay) document.getElementById("lesson-title")?.focus();
   if (item.quizSubject) loadQuiz(item.quizSubject);
@@ -1238,7 +1269,8 @@ function bindSearch() {
 }
 
 async function warmSearchIndex() {
-  await Promise.all([
+  await Promise.allSettled([
+    loadExtraNotes(),
     HistoryPlan.load().then(data => { historyCourseData = data; }).catch(() => {}),
     ...HistoryPlan.subjects.filter(id => id !== "history").map(id => HistoryPlan.load(id).then(data => { subjectCourseData[id] = data; }).catch(() => {})),
     (async () => {
@@ -1257,10 +1289,6 @@ async function warmSearchIndex() {
   rebuildSearchIndex();
 }
 
-tabsEl.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-tab]");
-  if (button) { history.replaceState(null,'',`#${button.dataset.tab}`); showTab(button.dataset.tab); }
-});
 function tabFromHash() {
   const hash=window.location.hash.slice(1);
   if(hash.startsWith('prelims-2025'))return 'prelims-2025';
@@ -1272,7 +1300,7 @@ function tabFromHash() {
   return subject?.id || (['answer-writing','today','analytics','quiz','pyq','survey','mapping'].includes(hash)?hash:'today');
 }
 window.addEventListener('hashchange',()=>{if(studyData&&!testPage)showTab(tabFromHash());});
-document.addEventListener('current-affairs-updated',()=>{if(!studyData||testPage)return;newsItems=MonthlyCurrentAffairs.getSearchItems();rebuildSearchIndex();});
+document.addEventListener('current-affairs-updated',()=>{if(!studyData||testPage)return;newsItems=MonthlyCurrentAffairs.getSearchItems();if(searchIndexRequest)rebuildSearchIndex();});
 
 pyqEl.addEventListener("click", (event) => {
   const examBtn = event.target.closest("[data-pyq-exam]");
@@ -1452,9 +1480,7 @@ quizBoard.addEventListener("input", (event) => {
 subjectEl.addEventListener("click", (event) => {
   const classBtn = event.target.closest("[data-ncert-class]");
   if (classBtn) {
-    const subject = studyData.subjects.find((entry) => !subjectEl.hidden);
-    const active = [...tabsEl.querySelectorAll("button")].find((btn) => btn.classList.contains("on"));
-    const id = active?.dataset.tab;
+    const id = activeTab;
     if (id && ncertClass[id] !== undefined) {
       ncertClass[id] = classBtn.dataset.ncertClass;
       renderSubject(id);
@@ -1468,12 +1494,13 @@ subjectEl.addEventListener("click", (event) => {
   loadQuiz(quizSubject);
 });
 
+
+
+
 (async () => {
   const session = await requireSession();
   if (!session) return;
   SiteProfile.setAccount(session.account);
-  PrepDesk.setAccount(session.account);
-  TodayDashboard.setAccount(session.account);
 
   // Start the paper before loading unrelated dashboard data or account trackers.
   if (testPage) {
@@ -1484,20 +1511,12 @@ subjectEl.addEventListener("click", (event) => {
     return;
   }
 
-  const [subjectsRes, extraRes, resources] = await Promise.all([
-    fetch("/data/subjects.json"),
-    fetch("/data/extra-notes.json"),
-    ResourceLibrary.load().catch(() => null),
-  ]);
-  resourceData = resources;
+  PrepDesk.setAccount(session.account);
+  TodayDashboard.setAccount(session.account);
+  const subjectsRes = await fetch("/data/subjects.json");
   studyData = await subjectsRes.json();
-  extraNotes = extraRes.ok ? await extraRes.json() : {};
-  renderTabs();
   bindSearch();
-  rebuildSearchIndex();
-  await showTab(tabFromHash());
   const requestedPractice=new URLSearchParams(location.search).get("practice");
   if(quizSubjects.some(subject=>subject.id===requestedPractice)){await showTab("quiz");await loadQuiz(requestedPractice);}
-
-  warmSearchIndex();
+  else await showTab(tabFromHash());
 })();

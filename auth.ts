@@ -2,6 +2,7 @@ import { randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import type { IncomingMessage } from "node:http";
 import { sql } from "./db.ts";
+import { accountRole, type AccountRole } from './roles.ts';
 
 const scrypt = promisify(scryptCb);
 const SESSION_DAYS = 7;
@@ -11,7 +12,7 @@ export type Account = {
   name: string;
   email: string;
   mobile_no: string | null;
-  role?: "student" | "faculty";
+  role?: AccountRole;
 };
 
 export function cookie(name: string, value: string, maxAgeSeconds: number) {
@@ -85,6 +86,6 @@ export function publicAccount(account: Account) {
     id: account.id,
     name: account.name,
     email: account.email,
-    role: account.role === "faculty" ? "faculty" : "student",
+    role: accountRole(account.role),
   };
 }

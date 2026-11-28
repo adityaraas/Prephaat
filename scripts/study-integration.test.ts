@@ -30,23 +30,41 @@ test('catalog recommendations skip completed lessons and escape user-visible str
   assert.equal(context.data.esc('<script>'),'&lt;script&gt;');
   assert.equal(context.data.practiceUrl('polity'),'/test?stage=prelims&testId=subject-polity-1');
 });
-test('planner reschedules real material IDs, detects overlaps, and shares account checklist keys',()=>{
-  const html=read('public/planner.html');const source=html.split('<script>')[1].split('</script>')[0];
-  const elements=new Map<string,any>();const get=(id:string)=>{if(!elements.has(id))elements.set(id,{value:'',textContent:'',innerHTML:'',addEventListener(){},setAttribute(){},reset(){},showModal(){},close(){},reportValidity(){return true;}});return elements.get(id);};
-  const storage=new Map();const context=vm.createContext({document:{getElementById:get,querySelectorAll:()=>[]},window:{addEventListener(){}},localStorage:{getItem:(key:string)=>storage.get(key)||null,setItem:(key:string,value:string)=>storage.set(key,value)},Date,StudyData:{labels:{},completed:()=>new Set(),esc:(value:unknown)=>String(value)},URLSearchParams,crypto:{randomUUID:()=> 'new-id'}});
+test('planner reschedules real material IDs, detects overlaps, and updates the shared checklist',async()=>{
+  const source=read('public/planner.js');
+  const elements=new Map<string,any>();
+  const get=(id:string)=>{if(!elements.has(id))elements.set(id,{dataset:{}});return elements.get(id);};
+  const snapshot={
+    exam:'',hours:null,checks:{} as Record<string,number[]>,
+    blocks:[{id:'one',title:'Sources',task:null,type:'study',date:'2026-10-28',time:'09:00',minutes:60,materialId:'lesson:history:1'}],
+  };
+  const PlannerStore={
+    snapshot:()=>structuredClone(snapshot),
+    status:()=>({}),
+    async updateBlock(id:string,patch:object){
+      const item=snapshot.blocks.find(block=>block.id===id);
+      assert(item);
+      Object.assign(item,patch);
+    },
+    async setCheck(date:string,task:number,done:boolean){
+      assert.equal(done,true);
+      snapshot.checks[date]=[task];
+    },
+  };
+  const context=vm.createContext({document:{getElementById:get},window:{addEventListener(){}},PlannerStore,structuredClone,Date});
   vm.runInContext(source.slice(0,source.lastIndexOf('(async()=>')),context);
-  vm.runInContext(`
-    account='account-7'; ready=true; render=()=>{};
-    state.blocks=[{id:'one',title:'Sources',task:null,type:'study',date:'2026-10-28',time:'09:00',minutes:60,materialId:'lesson:history:1'}];
+  await vm.runInContext(`(async()=>{
+    loadPlan(); ready=true; render=()=>{};
     globalThis.overlap=conflict({date:'2026-10-28',time:'09:30',minutes:30});
     globalThis.adjacent=conflict({date:'2026-10-28',time:'10:00',minutes:30});
-    moveBlock('one','2026-10-29');
-    writeCheck(today(),2,true);
-    globalThis.result={date:state.blocks[0].date,material:state.blocks[0].materialId,key:checkKey(today()),checks:readChecks(today())};
-  `,context);
+    await moveBlock('one','2026-10-29');
+    await writeCheck('2026-10-29',2,true);
+    globalThis.checks=readChecks('2026-10-29');
+  })()`,context);
   assert.equal(context.overlap,true);assert.equal(context.adjacent,false);
-  assert.equal(context.result.date,'2026-10-29');assert.equal(context.result.material,'lesson:history:1');
-  assert(context.result.key.startsWith('crack-ias-today-account-7-'));assert.equal(context.result.checks[0],2);
+  assert.equal(snapshot.blocks[0].date,'2026-10-29');
+  assert.equal(snapshot.blocks[0].materialId,'lesson:history:1');
+  assert.deepEqual(context.checks,[2]);
 });
 
 test('Analytics shows results before the study catalog finishes loading',async()=>{

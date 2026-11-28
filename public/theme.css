@@ -56,7 +56,7 @@ h1,h2,h3,h4,.panel h2,.module h3,.ncert-book h3,.ncert-card h4,.chess-top h2,
 #history-plan,#history-plan .intro h1,#history-plan .lesson h2,#history-plan .pyq-section h2{font-family:var(--site-font)}
 h1,h2,h3,h4{line-height:1.35;letter-spacing:-.025em}
 button,input,select,textarea{letter-spacing:normal}
-.tabs-wrap{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:start;gap:20px;padding:18px 24px;width:100%;margin:0 auto}
+.tabs-wrap{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:20px;padding:18px 24px;width:100%;margin:0 auto}
 .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;overflow:visible;min-width:0;max-width:1280px;width:100%;margin:0 auto}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:80px;width:100%;padding:12px 8px;border:1px solid var(--site-line);border-radius:12px;background:var(--site-card);font-family:var(--site-font);font-size:12px;font-weight:600;line-height:1.35;white-space:normal;text-align:center;box-shadow:none}
 .tabs button>span{display:flex;align-items:center;justify-content:center;min-height:2.7em;width:100%;overflow-wrap:break-word}
@@ -67,8 +67,8 @@ button,input,select,textarea{letter-spacing:normal}
 .bored-nav:hover{background:var(--highlight-soft);border-color:var(--site-accent)}
 .chess-launch-icon{display:block;width:30px;height:30px}
 @media(max-width:1100px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:700px){.tabs-wrap{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:14px 16px}.tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tabs button{min-height:76px;padding:10px 5px;font-size:11px}.tabs button>.site-icon{width:20px;height:20px;flex-basis:20px}.bored-nav{width:48px;height:48px;min-width:48px;min-height:48px}.chess-launch-icon{width:27px;height:27px}}
-@media(max-width:420px){.tabs-wrap{grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px}.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.bored-nav{width:44px;height:44px;min-width:44px;min-height:44px}}
+@media(max-width:700px){.tabs-wrap{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px 16px}.tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tabs button{min-height:76px;padding:10px 5px;font-size:11px}.tabs button>.site-icon{width:20px;height:20px;flex-basis:20px}.bored-nav{width:48px;height:48px;min-width:48px;min-height:48px}.chess-launch-icon{width:27px;height:27px}}
+@media(max-width:420px){.tabs-wrap{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.bored-nav{width:44px;height:44px;min-width:44px;min-height:44px}}
 
 /* Mango & Leaf: a warm, lively default with bright accents kept to navigation and actions. */
 :root:not([data-theme]),[data-theme="mango"]{--site-bg:#fffaf0;--site-card:#ffffff;--site-ink:#28251f;--site-muted:#756d61;--site-line:#eee3cf;--site-primary:#2f7d32;--site-primary-hover:#246529;--site-soft:#fff1bd;--site-accent:#e87925;--site-header:#ffdf70;--site-on-header:#29351f;--site-header-muted:#596347;--site-focus:#dc6c1d;--site-hero:#f5c84c;--site-shadow:0 8px 26px #61482012}

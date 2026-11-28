@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const labels={'not-started':'Not started',reading:'Reading',revised:'Revised'}, kinds={notes:'Notes',mcq:'MCQs',pyq:'PYQs',current:'Current affairs'};
   const params=new URLSearchParams(location.search);

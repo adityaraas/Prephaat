@@ -1,5 +1,5 @@
 import { sql } from "./db.ts";
-import { runMigrations } from "./migrations.ts";
+import { runMigrations } from './migrations.ts';
 
 export async function ensureAuthTables() {
   await sql`
@@ -42,6 +42,16 @@ export async function ensureAuthTables() {
   await sql`ALTER TABLE quiz_attempts ADD COLUMN IF NOT EXISTS max_score NUMERIC(8,2) NOT NULL DEFAULT 0`;
 
   await sql`ALTER TABLE accounts ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'student'`;
+  await sql`UPDATE accounts SET role = 'student' WHERE role IS NULL OR role NOT IN ('student', 'faculty', 'admin')`;
+  await sql`ALTER TABLE accounts ALTER COLUMN role SET DEFAULT 'student'`;
+  await sql`ALTER TABLE accounts ALTER COLUMN role SET NOT NULL`;
+  await sql`
+    DO $$ BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'accounts_role_check' AND conrelid = 'accounts'::regclass) THEN
+        ALTER TABLE accounts ADD CONSTRAINT accounts_role_check CHECK (role IN ('student', 'faculty', 'admin'));
+      END IF;
+    END $$
+  `;
 
   await sql`
     CREATE TABLE IF NOT EXISTS quiz_answers (
@@ -79,6 +89,24 @@ export async function ensureAuthTables() {
     )
   `;
   await sql`
+    CREATE TABLE IF NOT EXISTS planner_settings (
+      account_id INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+      exam_date DATE,
+      daily_hours NUMERIC(5,2) CHECK (daily_hours BETWEEN 0.25 AND 16),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS planner_checklist_tasks (
+      account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      date DATE NOT NULL,
+      task_index SMALLINT NOT NULL CHECK (task_index BETWEEN 0 AND 3),
+      completed BOOLEAN NOT NULL DEFAULT FALSE,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (account_id, date, task_index)
+    )
+  `;
+  await sql`
     CREATE TABLE IF NOT EXISTS planner_blocks (
       account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
       id VARCHAR(100) NOT NULL,
@@ -98,5 +126,22 @@ export async function ensureAuthTables() {
     )
   `;
   await sql`CREATE INDEX IF NOT EXISTS planner_blocks_by_day ON planner_blocks(account_id,date) WHERE deleted_at IS NULL`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS planner_migrations (
+      account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      client_id VARCHAR(36) NOT NULL,
+      imported_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY(account_id,client_id)
+    )
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS planner_operations (
+      account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      operation_id VARCHAR(36) NOT NULL,
+      fingerprint VARCHAR(64) NOT NULL,
+      applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY(account_id,operation_id)
+    )
+  `;
   await runMigrations();
 }

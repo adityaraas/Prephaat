@@ -54,4 +54,15 @@ assert.match(host.innerHTML,/Economics · Rau’s IAS/);
 assert.match(host.innerHTML,/1 \/ 12/);
 p.record('chapter:economy:12',false);
 assert.equal(p.isComplete('chapter:economy:12'),false);
+// Today completion is read from the server-backed store without local writes.
+const cloudChecks={'2026-10-28':[0,2]};
+context.PlannerStore={isReady:()=>true,snapshot:()=>({checks:cloudChecks})};
+p.setAccount({id:'cloud-user'});
+const beforeCloud=JSON.stringify([...storage]);
+assert.equal(p.snapshot().streak,1);
+assert.equal(p.snapshot().cells.at(-1).count,2);
+assert.equal(JSON.stringify([...storage]),beforeCloud);
+cloudChecks['2026-10-28']=[];
+assert.equal(p.snapshot().cells.at(-1).count,0);
+assert.equal(p.snapshot().streak,0);
 console.log('PASS: consistency streaks, 84-day chart, deduplication, unchecking, subject totals, account isolation, persistence, daily-plan import and blocked storage.');
