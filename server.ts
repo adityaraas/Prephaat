@@ -53,6 +53,7 @@ const mime: Record<string, string> = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".png": "image/png",
+  ".webp": "image/webp",
   ".pdf": "application/pdf",
 };
 
@@ -321,13 +322,26 @@ const server = createServer(async (req, res) => {
       return;
     }
 
-    if (req.method === "GET" && url.pathname === "/api/current-affairs/archive") {
-      if (!(await requireAccount(req, res))) return;
+    const landingHeadlines = url.pathname === "/api/current-affairs/headlines";
+    if (req.method === "GET" && (landingHeadlines || url.pathname === "/api/current-affairs/archive")) {
+      if (!landingHeadlines && !(await requireAccount(req, res))) return;
       const saved = loadSavedCurrentAffairs().catch(error => {
         console.error("Could not read saved current affairs.", error);
         return [];
       });
-      send(res, 200, await getCurrentAffairsArchive(saved));
+      const archive = await getCurrentAffairsArchive(saved);
+      if (landingHeadlines) {
+        const byId = new Map(archive.months.flatMap(month => month.items).map(issue => [issue.id, issue]));
+        const items = archive.digest.ids.map(id => {
+          const { title, published } = byId.get(id)!;
+          return { title, published };
+        });
+        send(res, 200, { items }, "application/json; charset=utf-8", {
+          "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
+        });
+      } else {
+        send(res, 200, archive);
+      }
       return;
     }
 

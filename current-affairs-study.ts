@@ -64,7 +64,7 @@ export function dailyDigest(issues: StudyIssue[], today: string) {
   return {date: today, edition: edition || null, ids: [...ranked, ...remaining].slice(0, 6).map(issue => issue.id)};
 }
 
-export function mergeCurrentArchive(archive:StudyArchive, live:StudyIssue[], today=indiaDate(), checkedAt=new Date().toISOString(), liveAvailable=false):StudyArchive {
+export function mergeCurrentArchive(archive:StudyArchive, live:StudyIssue[], today=indiaDate(), checkedAt=new Date().toISOString(), liveAvailable=false) {
   const startDate=new Date(today+'T00:00:00Z');startDate.setUTCMonth(startDate.getUTCMonth()-18);
   const start=startDate.toISOString().slice(0,10),records=new Map<string,StudyIssue>();
   // Curated explanations take precedence over feed extracts for the same source URL.
