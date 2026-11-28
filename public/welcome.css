@@ -7,7 +7,7 @@
 .landing .prep-intro .hero-copy h1 { color:#f5f9ff; font-size:clamp(38px,5vw,73px); font-weight:800; line-height:1.02; letter-spacing:-.055em; }
 .landing .hero-copy h1 span { display:block; color:#ffca69; }
 .landing .prep-intro .prep-intro-copy { margin:14px 0 0; max-width:42ch; color:#d3dfef; font-size:clamp(14px,1.5vw,17px); line-height:1.55; }
-.welcome-ticker-window:focus-visible { outline:2px solid #ffdf9d; outline-offset:3px; }
+.welcome-ticker-window:focus-visible { outline:2px solid #a5e8bd; outline-offset:3px; }
 .welcome-visual { width:100%; min-width:0; margin-top:22px; }
 .welcome-stage { position:relative; isolation:isolate; display:grid; place-items:center; width:100%; height:clamp(235px,36vw,440px); margin:14px 0 0; border:1px solid #49688d85; border-radius:22px; overflow:hidden; background:radial-gradient(ellipse,#183656,#0a2038 76%); }
 .welcome-stage img { display:block; width:min(80%,620px); height:100%; object-fit:contain; mix-blend-mode:lighten; opacity:.98; }
@@ -25,7 +25,7 @@
   .welcome-orbit li { left:0; top:0; transform:none; offset-path:ellipse(36% 37% at 50% 50%); offset-rotate:0deg; animation:welcome-orbit 30s linear var(--delay) infinite; }
   @keyframes welcome-orbit { from { offset-distance:0%; } to { offset-distance:100%; } }
 }
-.welcome-ticker { min-width:0; border:1px solid #ffc16b; border-radius:9px; background:#ffad35; color:#172337; }
+.welcome-ticker { min-width:0; border:1px solid #54a879; border-radius:9px; background:#176344; color:#f7fff8; }
 .welcome-ticker-window { overflow-x:auto; border-radius:inherit; }
 .welcome-ticker-track { display:flex; width:max-content; }
 .welcome-ticker-headlines { display:flex; gap:0; flex:0 0 auto; padding:0; margin:0; list-style:none; }
