@@ -10,9 +10,9 @@
     <link rel="stylesheet" href="/history.css?v=20261024-4" />
     <link rel="stylesheet" href="/mapping.css" />
     <link rel="stylesheet" href="/theme.css" />
-    <link rel="stylesheet" href="/tests.css" />
+    <link rel="stylesheet" href="/tests.css?v=20261129-test-contrast" />
     <link rel="stylesheet" href="/editorials.css?v=20261004-2" />
-    <link rel="stylesheet" href="/current-affairs.css?v=20261101-analysis-9" />
+    <link rel="stylesheet" href="/current-affairs.css?v=20261129-cards-index" />
     <link rel="stylesheet" href="/profile.css?v=20261003-1" />
     <link rel="stylesheet" href="/chess.css?v=20261003-1" />
     <link rel="stylesheet" href="/geography-visuals.css?v=20261004-1" />
@@ -102,16 +102,22 @@
           <div id="editorials-board"><p class="ed-empty" role="status">Loading the editorial archive…</p></div>
         </section>
         <section id="quiz" class="panel" hidden>
-          <div class="section-head">
-            <h2>Test yourself</h2>
-            <p class="meta">Choose Prelims or Mains, practise subject-wise, or take a full-length paper.</p>
+          <div class="quiz-launcher">
+            <div class="quiz-heading">
+              <h2>Test yourself</h2>
+              <div class="quiz-stages" id="quiz-stages" role="group" aria-label="Exam stage">
+                <button type="button" data-quiz-stage="prelims" aria-pressed="true">Prelims</button>
+                <button type="button" data-quiz-stage="mains" aria-pressed="false">Mains</button>
+              </div>
+            </div>
+            <div id="quiz-pick"></div>
           </div>
-          <div id="tracker"></div>
-          <div id="quiz-history"></div>
-          <div class="quiz-stages" id="quiz-stages"></div>
-          <div class="quiz-pick" id="quiz-pick"></div>
           <div id="quiz-timer"></div>
           <div id="quiz-board"></div>
+          <details class="quiz-history" id="quiz-history">
+            <summary>Saved attempts</summary>
+            <div id="quiz-history-content" aria-live="polite"></div>
+          </details>
         </section>
         <section id="pyq" class="panel" hidden>
           <div class="section-head">
@@ -168,10 +174,10 @@
     <script src="/editorial-visuals.js?v=20261004-2"></script>
     <script src="/editorials.js?v=20261004-3"></script>
     <script src="/profile.js?v=20261025-1"></script>
-    <script src="/current-affairs-language.js?v=20261101-analysis-9"></script><script src="/current-affairs-exam.js?v=20261101-analysis-9"></script><script src="/current-affairs-analysis.js?v=20261101-analysis-9"></script><script src="/current-affairs.js?v=20261101-analysis-9"></script>
-    <script src="/today.js?v=20261101-analysis-9"></script>
+    <script src="/current-affairs-briefs.js?v=20261129-briefs"></script><script src="/current-affairs-language.js?v=20261129-briefs"></script><script src="/current-affairs-exam.js?v=20261129-briefs"></script><script src="/current-affairs-analysis.js?v=20261129-briefs"></script><script src="/current-affairs.js?v=20261129-cards-index"></script>
+    <script src="/today.js?v=20261129-briefs"></script>
     <script src="/question-timing.js?v=20261028-1"></script>
-    <script src="/home.js?v=20261101-booster"></script>
+    <script src="/home.js?v=20261129-test-picker"></script>
     <script src="/chess-play.js?v=20261003-2"></script>
   </body>
 </html>

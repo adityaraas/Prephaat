@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { indiaDate, mergeCurrentArchive, syllabusFor, type StudyIssue, type StudyArchive } from "./current-affairs-study.ts";
+import { indiaDate, mergeCurrentArchive, sourceStoryKey, storyKey, syllabusFor, upscPriority, type StudyIssue, type StudyArchive } from "./current-affairs-study.ts";
 
 export type NewsItem = {
   syllabus_node_id?: string | null;
@@ -25,7 +25,7 @@ const FEEDS: Feed[] = [
   { source: "Indian Express", section: "Explained", url: "https://indianexpress.com/section/explained/feed/" },
   { source: "Indian Express", section: "Opinion", url: "https://indianexpress.com/section/opinion/feed/" },
   { source: "PIB", section: "Releases", url: "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1" },
-  { source: "NDTV", section: "India", url: "https://feeds.feedburner.com/ndtvnews-india-news" },
+  { source: "Reserve Bank of India", section: "Monetary policy", url: "https://rbi.org.in/pressreleases_rss.xml" },
 ];
 
 const TAGS: Array<{ tag: string; re: RegExp }> = [
@@ -93,12 +93,13 @@ function parseFeed(xml: string, feed: Feed): NewsItem[] {
     const title = pick(block, "title") || "Untitled";
     const summary = pick(block, "description") || pick(block, "summary") || pick(block, "content");
     const published = pick(block, "pubDate") || pick(block, "published") || pick(block, "updated") || null;
+    const url = pickLink(block).replace(/^http:\/\/((?:www\.)?(?:pib\.gov\.in|rbi\.org\.in))\//i, "https://$1/");
     return {
-      id: createHash("sha256").update(pickLink(block)).digest("hex").slice(0,20),
+      id: createHash("sha256").update(url).digest("hex").slice(0,20),
       source: feed.source,
       section: feed.section,
       title,
-      url: pickLink(block),
+      url,
       published,
       summary: summary.slice(0, 280),
       tags: tagItem(title, summary),
@@ -128,69 +129,77 @@ async function fetchFeed(feed: Feed): Promise<NewsItem[]> {
 }
 
 
-function releaseBody(html:string) {
-  const opening=/<div[^>]*id=["']pibReleaseBody["'][^>]*>/i.exec(html);
-  if(!opening)return '';
-  const start=opening.index+opening[0].length;let depth=1;
-  const tags=/<\/?div\b[^>]*>/gi;tags.lastIndex=start;
-  for(let match;(match=tags.exec(html));){depth+=/^<\//.test(match[0])?-1:1;if(depth===0)return html.slice(start,match.index);}
-  return '';
-}
-
 async function fetchPIB():Promise<NewsItem[]> {
   try{
     const response=await fetch('https://www.pib.gov.in/AllRelease.aspx?lang=1&reg=1',{signal:AbortSignal.timeout(8000)});
     if(!response.ok)return [];
     const html=await response.text(),entries=new Map<string,NewsItem>();
-    const today=indiaDate();const cutoff=new Date(today+'T00:00:00Z');cutoff.setUTCDate(cutoff.getUTCDate()-21);
+    const today=indiaDate();const cutoff=new Date(today+'T00:00:00Z');cutoff.setUTCDate(cutoff.getUTCDate()-30);
     for(const match of html.matchAll(/href=["']([^"']*PRID=(\d+)[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi)){
       const title=decode(match[3]);if(!syllabusFor(title).length)continue;
-      const dateText=html.slice(match.index!+match[0].length,match.index!+match[0].length+180).match(/Posted on:\s*([^<\r\n]+)/i)?.[1];
+      const offset=match.index!+match[0].length;
+      const dateText=decode(html.slice(offset,offset+220).split(/<\/li>/i)[0]).match(/Posted on:\s*(\d{1,2}[\s-]+[A-Za-z]+[\s-]+\d{4})/i)?.[1];
       const timestamp=Date.parse((dateText||'')+' UTC');if(!Number.isFinite(timestamp))continue;
       const published=new Date(timestamp).toISOString().slice(0,10);if(published>today||published<cutoff.toISOString().slice(0,10))continue;
       const url=`https://www.pib.gov.in/PressReleasePage.aspx?PRID=${match[2]}&lang=1&reg=3`;
       entries.set(match[2],{id:createHash('sha256').update(url).digest('hex').slice(0,20),title,url,published,source:'Press Information Bureau',section:'Official releases',summary:'',tags:tagItem(title,'')});
     }
-    const headlines=new Set<string>();
-    const unique=[...entries.values()].filter(item=>{const key=item.title.toLowerCase()+'|'+item.published;if(headlines.has(key))return false;headlines.add(key);return true;});
-    const selected=unique.sort((a,b)=>(b.published||'').localeCompare(a.published||'')).slice(0,30);
-    // Retain source-dated headlines even when a full release is temporarily unavailable.
-    await Promise.allSettled(selected.slice(0,15).map(async item=>{
-      const article=await fetch(item.url,{signal:AbortSignal.timeout(7000)});if(!article.ok)return;
-      const body=releaseBody(await article.text());
-      const paragraphs=[...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map(match=>decode(match[1])).filter(text=>text.split(/\s+/).length>=8&&!/^https?:|^pic\.twitter|^@/.test(text));
-      const lines=paragraphs.slice(0,3).map(text=>text.split(/\s+/).slice(0,40).join(' '));
-      item.summaryLines=[...new Set(lines)];item.summary=item.summaryLines.join(' ').slice(0,280);
-    }));
-    return selected;
+    return [...entries.values()];
   }catch{return [];}
 }
 
 export async function getCurrentAffairs():Promise<CurrentFeedCache> {
-  if(cache&&Date.now()-cache.at<TTL_MS)return cache;
+  if(cache&&Date.now()-cache.at<(cache.liveAvailable?TTL_MS:60000)&&indiaDate(new Date(cache.at))===indiaDate())return cache;
   if(pending)return pending;
   pending=(async()=>{
     const [results,official]=await Promise.all([Promise.all(FEEDS.map(fetchFeed)),fetchPIB()]);
-    const today=indiaDate(),byUrl=new Map<string,NewsItem>();
+    const today=indiaDate();
+    const cutoff=new Date(today+'T00:00:00Z');cutoff.setUTCDate(cutoff.getUTCDate()-30);
+    const earliest=cutoff.toISOString().slice(0,10);
+    const analysis = (item: NewsItem) => syllabusFor(item.title,item.summary);
+    const priority = (item: NewsItem) => upscPriority({...item,syllabus:analysis(item)});
+    const fresh: NewsItem[] = [];
     for(const item of [...results.flat(),...official]){
-      const timestamp=Date.parse(item.published||'');if(!Number.isFinite(timestamp)||!syllabusFor(item.title,item.summary).length)continue;
-      const published=indiaDate(new Date(timestamp));if(published>today)continue;
-      const cutoff=new Date(today+'T00:00:00Z');cutoff.setUTCDate(cutoff.getUTCDate()-30);if(published<cutoff.toISOString().slice(0,10))continue;
-      byUrl.set(item.url,{...item,published});
+      const timestamp=Date.parse((item.published||'').replace(/\bIST$/i,'+0530'));
+      if(!Number.isFinite(timestamp)||!analysis(item).length||priority(item)<4||!item.url.startsWith('https://')||!URL.canParse(item.url))continue;
+      const published=indiaDate(new Date(timestamp));
+      if(published<=today&&published>=earliest)fresh.push({...item,published});
     }
-    const items=[...byUrl.values()].sort((a,b)=>(b.published||'').localeCompare(a.published||'')).slice(0,100);
-    const sources=[...new Set(items.map(item=>item.source))];
-    cache={at:Date.now(),items:items.length?items:cache?.items||[],sources,liveAvailable:sources.length>0};
+    const ranked=[...fresh,...(cache?.items||[])].filter(item=>item.published!>=earliest&&item.published!<=today)
+      .map(item=>({item,score:priority(item)}))
+      .sort((a,b)=>b.item.published!.localeCompare(a.item.published!)||b.score-a.score);
+    const urls=new Set<string>(), headlines=new Set<string>(), items:NewsItem[]=[];
+    const itemsPerDate=new Map<string,number>();
+    for(const {item} of ranked){
+      const key=sourceStoryKey(new URL(item.url));
+      const headline=storyKey(item.title);
+      const day=item.published!;
+      const count=itemsPerDate.get(day)??0;
+      if(count>=16||urls.has(key)||headlines.has(headline))continue;
+      urls.add(key);headlines.add(headline);items.push(item);
+      itemsPerDate.set(day,count+1);
+    }
+    const sources=[...new Set(fresh.map(item=>item.source))];
+    cache={at:Date.now(),items,sources,liveAvailable:sources.length>0};
     return cache;
   })();
   try{return await pending;}finally{pending=null;}
 }
 
-export async function getCurrentAffairsArchive() {
+export async function getCurrentAffairsIssues() {
+  const live=await getCurrentAffairs();
+  const issues:StudyIssue[]=live.items.map(item=>{
+    const syllabus=syllabusFor(item.title,item.summary);
+    return {id:item.id,title:item.title,url:item.url,published:item.published!,source:item.source,topics:item.tags,
+      whyInNews:item.summary.split(/\s+/).slice(0,24).join(' ') || 'Read the source release for details of this development.',
+      summary:[],syllabus,kind:'Live source headline',priority:upscPriority({...item,syllabus})};
+  });
+  return {issues, checkedAt:new Date(live.at).toISOString(), liveAvailable:live.liveAvailable};
+}
+
+export async function getCurrentAffairsArchive(saved: Promise<StudyIssue[]> = Promise.resolve([])) {
   const archive=JSON.parse(await readFile(new URL('./public/data/monthly-current-affairs.json',import.meta.url),'utf8')) as StudyArchive;
   try{const snapshot=JSON.parse(await readFile(new URL('./public/data/current-affairs-latest.json',import.meta.url),'utf8')) as StudyArchive;archive.months=[...snapshot.months,...archive.months];}catch{}
-  const live=await getCurrentAffairs();
-  const issues:StudyIssue[]=live.items.map(item=>({id:item.id,title:item.title.split(/\s+/).slice(0,24).join(' ')+(item.title.split(/\s+/).length>24?'...':''),url:item.url,published:item.published!,source:item.source,topics:item.tags,whyInNews:'A source-dated update matched the syllabus connections below. Open the original report for the full development.',
-    summary:[],syllabus:syllabusFor(item.title,item.summary),kind:'Live source headline'}));
-  return mergeCurrentArchive(archive,issues,indiaDate(),new Date(live.at).toISOString(),live.liveAvailable);
+  const [live, savedIssues] = await Promise.all([getCurrentAffairsIssues(), saved]);
+  return mergeCurrentArchive(archive,[...savedIssues,...live.issues],indiaDate(),live.checkedAt,live.liveAvailable);
 }

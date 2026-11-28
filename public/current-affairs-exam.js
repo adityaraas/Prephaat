@@ -233,6 +233,8 @@ const CurrentAffairsExam = (() => {
     ['It always has the same legal effect as a ratified treaty','Its legal effect depends on its nature and terms','It automatically changes every country’s domestic law','It guarantees that all announced work is complete'],1,
     'A joint declaration can set out political commitments. Its legal force depends on the document, not simply on the fact that leaders signed it.');
   function forIssue(item) {
+    const brief=CurrentAffairsBriefs.forIssue(item);
+    if(brief)return {...brief.question,tags:[{paper:brief.paper,topic:brief.topic}],reference:item.url};
     const rule=rules.find(entry=>entry.test.test(item.title));
     if(!rule)return null;
     const tags=[{paper:rule.paper,topic:rule.topic}];

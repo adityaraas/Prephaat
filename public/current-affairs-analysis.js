@@ -1408,6 +1408,15 @@ const CurrentAffairsAnalysis = (() => {
 };
   const sections = ['Background', 'Key developments', 'Significance', 'Challenges', 'Way forward', 'Prelims focus', 'Mains practice'];
   function forIssue(item) {
+    const brief = CurrentAffairsBriefs.forIssue(item);
+    if (brief) return {
+      news: brief.short,
+      ...brief,
+      mains: brief.mains + ' (150 words)',
+      source: {name: item.source, url: item.url, published: item.published},
+      kind: 'Study analysis',
+      sections
+    };
     const exam = CurrentAffairsExam.forIssue(item);
     const profile = profiles[exam?.id];
     if (!profile) return null;

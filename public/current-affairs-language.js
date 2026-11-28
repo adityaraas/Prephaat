@@ -246,6 +246,8 @@ const CurrentAffairsLanguage = (() => {
     c2d0602f72a9a662fc91: ['India-US Relations', 'The first 100 days of the US administration tested India\u2019s approach to Washington, across trade, security and diplomatic priorities.']
   };
   function forIssue(item) {
+    const brief=CurrentAffairsBriefs.forIssue(item);
+    if(brief)return {title:item.title,short:brief.short,update:brief.short};
     const highlight=highlights[item.id];
     const custom=item.kind==='Live source headline'?null:prepared[item.id];
     const match=topics.find(([test])=>test.test(item.title));
@@ -256,8 +258,8 @@ const CurrentAffairsLanguage = (() => {
       importance:custom?.[1] || match?.[1] || subject?.[0] || 'This story shows how a public decision or event can affect people.',
       exam:match?.[2] || subject?.[1] || 'Connect the event to the related topic in your exam syllabus.',
       points:custom?.[2] || item.summary.map(plain),
-      update:item.kind==='Live source headline' ? 'This is a news headline. Read the source for the full report.' : plain(item.whyInNews)
+      update:plain(item.whyInNews)
     };
   }
-  return { plain, forIssue, isImportant: item => Boolean(highlights[item.id]) };
+  return { plain, forIssue, isImportant: item => Boolean(highlights[item.id] || CurrentAffairsBriefs.forIssue(item)) };
 })();

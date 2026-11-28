@@ -49,18 +49,35 @@ test('planner reschedules real material IDs, detects overlaps, and shares accoun
   assert(context.result.key.startsWith('crack-ias-today-account-7-'));assert.equal(context.result.checks[0],2);
 });
 
-test('Analytics renders real metrics and source-backed recommendations',()=>{
+test('Analytics shows results before the study catalog finishes loading',async()=>{
   const values=Array.from({length:3},()=>({textContent:''})),notes=Array.from({length:3},()=>({textContent:''}));
-  const nodes:Record<string,any>={'view-status':{},'.chart-grid':{},'.next-card':{},'.footer span:last-child':{}};
+  const button={disabled:false};
+  const nodes:Record<string,any>={
+    'view-status':{},'.chart-grid':{querySelectorAll:()=>[]},'.next-card':{},'.footer span:last-child':{},
+    exam:{value:'all',insertAdjacentHTML(){}},period:{value:'all'},
+    filters:{querySelector:()=>button,addEventListener(){}},results:{setAttribute(){}},
+  };
   const document={getElementById:(id:string)=>nodes[id],querySelector:(selector:string)=>nodes[selector],querySelectorAll:(selector:string)=>selector==='.metric-value'?values:notes};
-  const context=vm.createContext({document,Date,URLSearchParams,Set});
+  const data={accuracy:50,correct:1,attempted:2,mocks:[{title:'mock-1',date:'2026-10-28',score:20,maxScore:200}],averageTimeMs:20000,timedQuestions:1,totalAttempts:1,scope:'Recorded results',subjects:[{subject:'polity',accuracy:50,correct:1,attempted:2,skipped:0}],weakTopics:[{subject:'polity',topic:'Polity',accuracy:50,attempted:2,skipped:0}],timings:[]};
+  let resolveCatalog!:(value:object)=>void;
+  const catalog=new Promise<object>(resolve=>{resolveCatalog=resolve;});
+  const requests:string[]=[];
+  const fetch=async (path:string)=>{
+    requests.push(path);
+    const body=path==='/api/me'?{account:{id:7}}:path==='/data/study-catalog.json'?catalog:data;
+    return {ok:true,json:()=>body};
+  };
+  const context=vm.createContext({document,Date,URLSearchParams,AbortSignal,Set,fetch});
   vm.runInContext(read('public/study-data.js'),context);
-  const source=read('public/performance.js').replace('init();return {refresh};','return {render,setCatalog:value=>catalog=value};');
-  vm.runInContext(source+';globalThis.screen=PerformanceScreen;',context);
-  context.screen.setCatalog({accountId:'7',items:[{id:'lesson:polity:1',subject:'polity',title:'Constitutional ideas',kind:'Lesson',source:'NCERT Political Theory',progress:'lesson:polity:1',url:'/home#polity-day-1'}]});
-  context.screen.render({accuracy:50,correct:1,attempted:2,mocks:[{title:'mock-1',date:'2026-10-28',score:20,maxScore:200}],averageTimeMs:20000,timedQuestions:1,totalAttempts:1,scope:'Recorded results',subjects:[{subject:'polity',accuracy:50,correct:1,attempted:2,skipped:0}],weakTopics:[{subject:'polity',topic:'Polity',accuracy:50,attempted:2,skipped:0}],timings:[]});
+  vm.runInContext(read('public/performance.js'),context);
+  assert.deepEqual(requests,['/api/quiz/performance?subject=all&days=0']);
+  await new Promise<void>(resolve=>setImmediate(resolve));
   assert.equal(values[0].textContent,'50%');assert.equal(values[1].textContent,'20.0 / 200');assert.equal(values[2].textContent,'00:20');
+  assert.equal(button.disabled,false);
   assert(nodes['.chart-grid'].innerHTML.includes('subject-polity-1'));
+  assert(!nodes['.next-card'].innerHTML.includes('Constitutional ideas'));
+  resolveCatalog({items:[{id:'lesson:polity:1',subject:'polity',title:'Constitutional ideas',kind:'Lesson',source:'NCERT Political Theory',progress:'lesson:polity:1',url:'/home#polity-day-1'}]});
+  await new Promise<void>(resolve=>setImmediate(resolve));
   assert(nodes['.next-card'].innerHTML.includes('Constitutional ideas'));
   assert(nodes['.next-card'].innerHTML.includes('/home#polity-day-1'));
   assert(!nodes['.next-card'].innerHTML.includes('[Recommended topic]'));

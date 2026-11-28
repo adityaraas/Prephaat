@@ -62,6 +62,9 @@ export async function ensureAuthTables() {
   await sql`ALTER TABLE quiz_answers ADD COLUMN IF NOT EXISTS word_limit INTEGER NOT NULL DEFAULT 0`;
   await sql`ALTER TABLE quiz_answers ADD COLUMN IF NOT EXISTS topic TEXT NOT NULL DEFAULT ''`;
   await sql`ALTER TABLE quiz_answers ADD COLUMN IF NOT EXISTS time_spent_ms INTEGER`;
+  await sql`CREATE INDEX IF NOT EXISTS quiz_attempts_prelims_account_date_idx
+    ON quiz_attempts (account_id, created_at, id) WHERE stage = 'prelims'`;
+  await sql`CREATE INDEX IF NOT EXISTS quiz_answers_attempt_idx ON quiz_answers (attempt_id, id)`;
 
   await sql`
     CREATE TABLE IF NOT EXISTS study_materials (

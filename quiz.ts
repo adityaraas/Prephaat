@@ -300,12 +300,15 @@ export async function getTracker(accountId: number) {
 }
 
 export async function getPerformance(accountId: number, subject = "all", days = 0) {
+  const now = Date.now();
+  const dateFilter = days ? sql`AND a.created_at >= ${new Date(now - days * 86400000)}` : sql``;
   const rows = await sql<PerformanceAnswer[]>`
     SELECT a.id AS attempt_id, a.subject, a.stage, a.test_id, a.score, a.max_score, a.created_at,
-           q.question_id, q.prompt, q.topic, q.chosen, q.ok, q.time_spent_ms
+           q.question_id, CASE WHEN q.time_spent_ms > 0 THEN q.prompt ELSE '' END AS prompt,
+           q.topic, q.chosen, q.ok, q.time_spent_ms
     FROM quiz_attempts a JOIN quiz_answers q ON q.attempt_id = a.id
-    WHERE a.account_id = ${accountId} AND a.stage = 'prelims'
+    WHERE a.account_id = ${accountId} AND a.stage = 'prelims' ${dateFilter}
     ORDER BY a.created_at, a.id, q.id
   `;
-  return aggregatePerformance(rows, subject, days);
+  return aggregatePerformance(rows, subject, days, now);
 }

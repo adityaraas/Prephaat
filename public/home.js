@@ -1,11 +1,11 @@
 const feedEl = document.getElementById("feed");
 const subjectEl = document.getElementById("subject");
 const quizEl = document.getElementById("quiz");
-const trackerEl = document.getElementById("tracker");
 const quizPick = document.getElementById("quiz-pick");
 const quizBoard = document.getElementById("quiz-board");
 const quizTimerEl = document.getElementById("quiz-timer");
 const quizHistoryEl = document.getElementById("quiz-history");
+const quizHistoryContent = document.getElementById("quiz-history-content");
 const quizStagesEl = document.getElementById("quiz-stages");
 const tabsEl = document.getElementById("tabs");
 const syllabusContent = document.getElementById("syllabus-content");
@@ -26,7 +26,6 @@ let studyData = null;
 let resourceData = null;
 let syllabusData = null;
 let activeExam = "upsc";
-let tracker = null;
 const testParams = new URLSearchParams(window.location.search);
 const testPage = window.location.pathname === "/test" || testParams.has("testId");
 if (testPage) {
@@ -47,6 +46,8 @@ let quizStage = "prelims";
 let quizPage = 0;
 let quizReview = null;
 let extraNotes = {};
+let quizHistoryLoaded = false;
+let quizHistoryRequest;
 let pyqIndex = null;
 let pyqBanks = {};
 let pyqExam = "upsc";
@@ -189,12 +190,11 @@ async function submitQuiz(fromTimer = false) {
   }
   playTone(523, 0.1, "sine");
   setTimeout(() => playTone(659, 0.12, "sine"), 90);
-  tracker = data.tracker;
-  renderTracker();
   quizReview = { ...data, id: data.attemptId };
   quizLocked = true;
   renderQuizBoard(quizReview);
-  loadHistory();
+  quizHistoryLoaded = false;
+  if (quizHistoryEl.open) void loadHistory();
   } catch {
     quizLocked = false;
     renderQuizBoard();
@@ -276,8 +276,7 @@ async function showTab(id) {
     await EditorialDesk.mount(document.getElementById("editorials-board"));
   } else if (isQuiz) {
     renderQuizPick();
-    renderTracker();
-    loadHistory();
+    if (!activeQuiz && !quizReview) renderQuizBoard();
   } else if (isPyq) {
     await renderPyq();
   } else if (isSurvey) {
@@ -703,53 +702,39 @@ async function renderSubject(id) {
   ResourceLibrary.mount(document.getElementById("subject-resources"), { subject: id });
 }
 
-function weekday(iso) {
-  return new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short" });
-}
-
-function renderTracker() {
-  if (!tracker) {
-    trackerEl.innerHTML = `<p class="empty">Loading today’s score…</p>`;
-    return;
-  }
-  const max = Math.max(1, ...tracker.week.map((day) => day.points));
-  const spend = tracker.today.bySubject.length
-    ? tracker.today.bySubject
-        .map((row) => {
-          const width = Math.round((row.points / Math.max(tracker.today.points, 1)) * 100);
-          return `<div class="spend-row"><span>${escapeHtml(row.title)}</span><div class="spend-bar"><span style="width:${width}%"></span></div><strong>${row.points}</strong></div>`;
-        })
-        .join("")
-    : `<p class="empty">No points spent today. Take a quiz to start the tracker.</p>`;
-  const bars = tracker.week
-    .map((day) => {
-      const h = Math.max(6, Math.round((day.points / max) * 88));
-      const cls = day.day === tracker.week.at(-1).day ? "on" : "";
-      return `<i class="${cls}" style="height:${h}px" title="${day.points} pts"><small>${weekday(day.day)}</small></i>`;
-    })
-    .join("");
-  trackerEl.innerHTML = `
-    <div class="tracker-grid">
-      <div>
-        <p class="stat">${tracker.today.points}<span class="meta"> / ${tracker.today.total || 0} today</span></p>
-        <p class="meta">${tracker.today.attempts} attempt${tracker.today.attempts === 1 ? "" : "s"} · score spent by subject</p>
-        <div class="spend">${spend}</div>
-      </div>
-      <div>
-        <p class="meta">Last 7 days</p>
-        <div class="week">${bars}</div>
-      </div>
-    </div>
-  `;
+function testStartLink(id, label, accessibleName = label) {
+  return `<a class="test-start" href="/home?stage=${quizStage}&testId=${encodeURIComponent(id)}" aria-label="${escapeHtml(accessibleName)}">${escapeHtml(label)}</a>`;
 }
 
 function renderQuizPick() {
-  quizStagesEl.innerHTML = ["prelims", "mains"].map((stage) => `<button type="button" data-quiz-stage="${stage}" class="${quizStage === stage ? "on" : ""}">${stage === "prelims" ? "Prelims" : "Mains"}</button>`).join("");
-  const subjects = ["history", "geography", "polity", "economy", "science", "environment"];
-  const cards = quizStage === "prelims"
-    ? [...Array.from({ length: 5 }, (_, i) => ({ id: `mock-${i + 1}`, title: `Full-length Prelims ${i + 1}`, meta: "100 questions · 2 hours · 200 marks" })), ...subjects.flatMap((id) => Array.from({ length: 5 }, (_, i) => ({ id: `subject-${id}-${i + 1}`, title: `${quizSubjects.find((s) => s.id === id)?.title} · Test ${i + 1}`, meta: "10 questions · 20 minutes · UPSC negative marking" })))]
-    : [{ id: "mains-gs", title: "Mixed GS Mains practice", meta: "UPSC previous-year questions · 10/15 marks · no negative marking" }, ...subjects.map((id) => ({ id: `mains-subject-${id}`, title: `${quizSubjects.find((s) => s.id === id)?.title} Mains`, meta: "Previous-year questions · 3 per page · self-marked" }))];
-  quizPick.innerHTML = cards.map((card) => `<article class="test-card"><span class="test-badge">${quizStage === "prelims" ? "PRELIMS" : "MAINS"} &middot; ${card.id.startsWith("mock-") ? "FULL MOCK" : "PRACTICE"}</span><h3>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.meta)}</p><a class="test-start" href="/home?stage=${quizStage}&testId=${encodeURIComponent(card.id)}">Start Test <span aria-hidden="true">&nearr;</span></a></article>`).join("");
+  for (const button of quizStagesEl.querySelectorAll("[data-quiz-stage]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.quizStage === quizStage));
+  }
+
+  const subjects = quizSubjects.filter(({id}) => NCERT_IDS.includes(id));
+  const testNumbers = [1, 2, 3, 4, 5];
+  const prelims = quizStage === "prelims";
+  const featured = prelims
+    ? testNumbers.map(number => testStartLink(`mock-${number}`, `Mock ${number}`, `Start full-length Prelims mock ${number}`)).join("")
+    : testStartLink("mains-gs", "Start practice", "Start mixed General Studies Mains practice");
+  const subjectRows = subjects.map(({id, title}) => {
+    const links = prelims
+      ? testNumbers.map(number => testStartLink(`subject-${id}-${number}`, String(number), `Start ${title} test ${number}`)).join("")
+      : testStartLink(`mains-subject-${id}`, "Start", `Start ${title} Mains practice`);
+    return `<li class="quiz-subject"><h4>${escapeHtml(title)}</h4><div class="test-links">${links}</div></li>`;
+  }).join("");
+
+  quizPick.innerHTML = `
+    <section class="quiz-feature" aria-labelledby="quiz-feature-title">
+      <div><h3 id="quiz-feature-title">${prelims ? "Full-length mocks" : "Mixed General Studies"}</h3>
+      <p>${prelims ? "100 questions · 2 hours · 200 marks" : "UPSC previous-year questions · Self-marked"}</p></div>
+      <div class="test-links">${featured}</div>
+    </section>
+    <section class="quiz-subjects" aria-labelledby="quiz-subjects-title">
+      <div class="quiz-subjects-heading"><h3 id="quiz-subjects-title">Subject practice</h3>
+      <p>${prelims ? "10 questions · 20 minutes per test" : "Previous-year questions · Self-marked"}</p></div>
+      <ul class="quiz-subject-list">${subjectRows}</ul>
+    </section>`;
 }
 
 function threeLineExplanation(question, mains = false) {
@@ -765,7 +750,7 @@ function renderQuizBoard(review = null) {
   review = review || quizReview;
   if (!activeQuiz && !review) {
     quizTimerEl.innerHTML = "";
-    quizBoard.innerHTML = `<p class="empty">Select a paper above. Questions appear three at a time; use the question navigator to jump around. Completed attempts and your answer analysis are saved to your account.</p>`;
+    quizBoard.innerHTML = "";
     return;
   }
   const allQuestions = review?.results ?? activeQuiz.questions;
@@ -800,14 +785,6 @@ function renderQuizBoard(review = null) {
     const current = index >= pageStart && index < pageStart + 3;
     return `<button type="button" class="question-dot ${review ? (mains ? "answered" : q.ok ? "correct" : "mistake") : answered ? "answered" : ""} ${current ? "current" : ""}" data-jump="${index}" aria-label="Question ${index + 1}" title="Question ${index + 1}: ${escapeHtml(q.prompt)}"><span>Q${index + 1}</span><span class="question-preview">${escapeHtml(q.prompt)}</span></button>`;
   }).join("");
-  const topicStats = !mains && review ? Object.values((review.results ?? []).reduce((groups, q) => {
-    const topic = q.topic || "General studies";
-    groups[topic] = groups[topic] || { total: 0, correct: 0, wrong: 0 };
-    groups[topic].total += 1;
-    if (q.ok) groups[topic].correct += 1;
-    else if (q.chosen >= 0) groups[topic].wrong += 1;
-    return groups;
-  }, {})).map((item) => `<span>${escapeHtml(item.topic ?? "Topic")}: ${item.correct ?? 0}/${item.total ?? 0} correct</span>`).join(" · ") : "";
   const groups = Object.values((review?.results ?? []).reduce((items, q) => {
     const topic = q.topic || "General studies";
     items[topic] ||= { topic, total: 0, correct: 0, wrong: 0, marks: 0, max: 0 };
@@ -821,33 +798,42 @@ function renderQuizBoard(review = null) {
   const strongest = [...groups].sort((a, b) => (mains ? b.marks / (b.max || 1) - a.marks / (a.max || 1) : b.correct / (b.total || 1) - a.correct / (a.total || 1)))[0];
   const focus = [...groups].sort((a, b) => (mains ? a.marks / (a.max || 1) - b.marks / (b.max || 1) : (b.wrong - a.wrong) || (a.correct / (a.total || 1) - b.correct / (b.total || 1))))[0];
   const answeredCount = review?.results?.filter((q) => mains ? Boolean(q.response?.trim()) : q.chosen >= 0).length ?? 0;
-  const analysisSummary = review ? `<ol class="analysis-lines"><li><strong>Result:</strong> ${Number(review.score).toFixed(1)} of ${Number(review.maxScore).toFixed(1)} marks; ${mains ? `${answeredCount}/${review.total} answers written` : `${review.correct} correct, ${review.wrong} incorrect, ${review.total - answeredCount} skipped`}.</li><li><strong>Strongest area:</strong> ${strongest ? `${escapeHtml(strongest.topic)} (${mains ? `${Math.round(strongest.marks / (strongest.max || 1) * 100)}% self-score` : `${strongest.correct}/${strongest.total} correct`})` : "Keep practising across the paper."}</li><li><strong>Next focus:</strong> ${focus ? `${escapeHtml(focus.topic)}; review its marked questions and three-line explanations.` : "Review the answer notes and revisit weak topics."}</li></ol>` : "";
+  const analysisSummary = review ? `<section class="quiz-result" aria-label="Test result">
+    <strong class="stat">${Number(review.score).toFixed(1)} / ${Number(review.maxScore).toFixed(1)} marks</strong>
+    <p>${mains ? `${answeredCount}/${review.total} answers written · Self-marked` : `${review.correct} correct · ${review.wrong} incorrect · ${review.total - answeredCount} skipped`}</p>
+    ${strongest ? `<p><strong>Strongest topic</strong> ${escapeHtml(strongest.topic)}</p>` : ""}
+    ${focus ? `<p><strong>Review next</strong> ${escapeHtml(focus.topic)}</p>` : ""}
+  </section>` : "";
   const footer = review
-    ? `<section class="test-analysis"><h3>Test analysis</h3><p class="stat">${Number(review.score).toFixed(1)} / ${Number(review.maxScore).toFixed(1)} marks</p>${analysisSummary}<p>${mains ? "Mains has no negative marking. Marks are based on your self-assessment." : `${review.correct} correct · ${review.wrong} incorrect · ${review.total - review.correct - review.wrong} unattempted · negative marking applied.`}</p>${topicStats ? `<p><strong>Topic accuracy:</strong> ${topicStats}</p>` : ""}<p>Review question feedback above. ${review.id ? "This attempt is saved in your history." : ""}</p>${mains?'<a href="/home#preparation/writing">Open my writing workspace</a>':'<button type="button" class="prep-save-revision" id="save-test-mistakes">Save wrong / skipped questions to my notebook</button><p id="test-mistake-status" class="meta" role="status"></p><a href="/home#preparation/mistakes">Open mistake notebook</a>'}<button type="button" class="cta" id="new-test">Choose another test</button></section>`
+    ? `<div class="quiz-review-actions">${mains?'<a href="/home#preparation/writing">Open writing workspace</a>':'<button type="button" class="prep-save-revision" id="save-test-mistakes">Save mistakes</button><a href="/home#preparation/mistakes">Open mistake notebook</a>'}<button type="button" class="cta" id="new-test">Choose another test</button></div><p id="test-mistake-status" class="meta" role="status"></p>`
     : `<div class="test-controls"><button type="button" class="ghost" data-page="prev" ${quizPage === 0 ? "disabled" : ""}>Previous</button><span>Page ${quizPage + 1} of ${Math.ceil(allQuestions.length / 3)}</span><button type="button" class="ghost" data-page="next" ${pageStart + 3 >= allQuestions.length ? "disabled" : ""}>Next</button><button type="button" class="cta" id="submit-quiz">Submit &amp; save test</button><button type="button" class="ghost quit-test" id="quit-test">Quit test</button></div>`;
   const heading = review?.title ? `${escapeHtml(review.title)} analysis` : escapeHtml(activeQuiz.title);
-  quizBoard.innerHTML = `<h2>${heading}</h2><p class="meta">${mains ? "UPSC Mains: 10/15 marks; no penalty" : "UPSC Prelims: +2 correct, -2/3 incorrect, 0 unanswered"}</p><div class="test-layout"><aside class="test-sidebar"><strong>Question navigator</strong><p class="navigator-legend"><span>Green: answered</span><span>Red: incorrect in review</span></p><div class="question-nav">${nav}</div></aside><div class="test-main">${questions.join("")}${footer}</div></div>`;
+  quizBoard.innerHTML = `<h2 tabindex="-1">${heading}</h2>${review ? analysisSummary : `<p class="meta">${mains ? "UPSC Mains: 10/15 marks; no penalty" : "UPSC Prelims: +2 correct, -2/3 incorrect, 0 unanswered"}</p>`}<div class="test-layout"><aside class="test-sidebar"><strong>Questions</strong><p class="navigator-legend">${review && !mains ? "Green: correct · Red: incorrect" : "Green: answered"}</p><div class="question-nav">${nav}</div></aside><div class="test-main">${questions.join("")}${footer}</div></div>`;
   if(!review&&!quizLocked&&Date.now()<quizEndsAt){
     const visible=allQuestions.slice(pageStart,pageStart+3);
     const active=QuestionTiming.current();
     QuestionTiming.select(visible.some(q=>q.id===active)?active:visible[0]?.id);
   }else QuestionTiming.stop();
 }
-async function loadHistory() {
-  const res = await fetch("/api/quiz/attempts");
-  if (!res.ok || !quizHistoryEl) return;
-  const data = await res.json();
-  const rows = data.attempts ?? [];
-  if (!rows.length) {
-    quizHistoryEl.innerHTML = `<p class="meta">No saved papers yet.</p>`;
-    return;
-  }
-  quizHistoryEl.innerHTML = `<h3>Saved results</h3><div class="filters">${rows
-    .map((row) => {
-      const when = new Date(row.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
-      return `<button type="button" data-attempt="${row.id}">${escapeHtml(row.testId ?? row.title)} ${Number(row.score ?? row.correct).toFixed(1)}/${Number(row.maxScore ?? row.total).toFixed(0)} · ${escapeHtml(when)}</button>`;
-    })
-    .join("")}</div>`;
+function loadHistory() {
+  if (quizHistoryRequest) return quizHistoryRequest;
+  quizHistoryContent.innerHTML = '<p class="meta">Loading saved attempts…</p>';
+  quizHistoryRequest = fetch("/api/quiz/attempts").then(async response => {
+    if (!response.ok) throw Error("Could not load saved attempts.");
+    const {attempts = []} = await response.json();
+    const rows = attempts.map(row => {
+      const when = new Date(row.created_at).toLocaleDateString("en-IN", {dateStyle: "medium"});
+      const result = `${Number(row.score ?? row.correct).toFixed(1)} / ${Number(row.maxScore ?? row.total).toFixed(0)}`;
+      const title = row.testId?.startsWith("mock-") ? "Prelims mock " + row.testId.slice(5) : row.testId === "mains-gs"
+        ? "Mixed General Studies" : row.title + (row.testId?.startsWith("subject-") ? " · Test " + row.testId.split("-").at(-1) : "");
+      return `<li><button type="button" data-attempt="${Number(row.id)}"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(when)} · ${result}</span></button></li>`;
+    });
+    quizHistoryContent.innerHTML = rows.length ? `<ul>${rows.join("")}</ul>` : '<p class="meta">No saved attempts yet.</p>';
+    quizHistoryLoaded = true;
+  }).catch(() => {
+    quizHistoryContent.innerHTML = '<p class="meta">Could not load saved attempts. <button type="button" data-attempt-retry>Retry</button></p>';
+  }).finally(() => { quizHistoryRequest = undefined; });
+  return quizHistoryRequest;
 }
 
 async function openAttempt(id) {
@@ -860,12 +846,7 @@ async function openAttempt(id) {
   quizPage = 0;
   quizReview = data;
   renderQuizBoard(data);
-}
-
-async function loadTracker() {
-  const res = await fetch("/api/quiz/tracker");
-  if (res.ok) tracker = await res.json();
-  renderTracker();
+  quizBoard.querySelector("h2")?.focus();
 }
 
 async function loadQuiz(subject) {
@@ -896,8 +877,7 @@ async function loadTest(testId) {
   quizAwarded = {};
   quizPage = 0;
   quizLocked = false;
-  quizTimerEl.innerHTML = `<div class="timer-wrap"><strong>Loading test…</strong></div>`;
-  quizBoard.innerHTML = `<p class="empty">Loading the selected test and questions...</p>`;
+  quizBoard.innerHTML = '<p class="empty" role="status">Loading test…</p>';
   try {
   const res = await fetch(`/api/quiz?stage=${quizStage}&testId=${encodeURIComponent(testId)}`);
   const data = await res.json();
@@ -959,7 +939,7 @@ function rebuildSearchIndex() {
   pushSearchDoc({
     kind: "Page",
     title: "Daily quiz",
-    snippet: "Timed MCQs and score tracker",
+    snippet: "Prelims mocks and subject practice",
     tab: "quiz",
   });
   pushSearchDoc({
@@ -1434,7 +1414,6 @@ surveyEl.addEventListener("click", async (event) => {
   const data = await res.json();
   surveyQuizDone = true;
   if (res.ok) {
-    tracker = data.tracker;
     surveyQuizMessage = `Saved: ${data.correct}/${data.total}. Also available under Quiz → Economic Survey.`;
   } else {
     surveyQuizMessage = data.error ?? "Score shown below; save failed.";
@@ -1443,15 +1422,9 @@ surveyEl.addEventListener("click", async (event) => {
 });
 
 
-quizPick.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-quiz-test]");
-  if (!button) return;
-  loadTest(button.dataset.quizTest);
-});
-
 quizStagesEl?.addEventListener("click", (event) => {
   const button = event.target.closest("[data-quiz-stage]");
-  if (!button) return;
+  if (!button || quizStage === button.dataset.quizStage) return;
   quizStage = button.dataset.quizStage;
   activeQuiz = null;
   quizReview = null;
@@ -1460,7 +1433,11 @@ quizStagesEl?.addEventListener("click", (event) => {
   renderQuizBoard();
 });
 
-quizHistoryEl?.addEventListener("click", (event) => {
+quizHistoryEl.addEventListener("toggle", () => {
+  if (quizHistoryEl.open && !quizHistoryLoaded) void loadHistory();
+});
+quizHistoryEl.addEventListener("click", (event) => {
+  if (event.target.closest("[data-attempt-retry]")) void loadHistory();
   const button = event.target.closest("[data-attempt]");
   if (button) openAttempt(button.dataset.attempt);
 });
@@ -1601,8 +1578,4 @@ document.querySelector(".syllabus-tabs").addEventListener("click", (event) => {
   if(quizSubjects.some(subject=>subject.id===requestedPractice)){await showTab("quiz");await loadQuiz(requestedPractice);}
 
   warmSearchIndex();
-  await loadTracker();
-  loadHistory();
-  renderQuizPick();
-  renderQuizBoard();
 })();

@@ -12,3 +12,13 @@ services:
         sync: false
       - key: EDITORIAL_MODEL
         value: gemini-3.1-flash-lite-preview
+
+  - type: cron
+    name: prephaat-current-affairs
+    runtime: node
+    schedule: "0 0,12 * * *"
+    buildCommand: npm ci
+    startCommand: npm run collect:current-affairs
+    envVars:
+      - key: DATABASE_URL
+        sync: false

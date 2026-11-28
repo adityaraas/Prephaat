@@ -30,11 +30,12 @@ const TodayDashboard = (() => {
     }catch{element.querySelector('#today-news')?.replaceChildren(Object.assign(document.createElement('p'),{textContent:'Digest unavailable. Open the archive to try again.'}));}
   }
   function paintNews(element){
-    const stories=(news.months||[]).flatMap(month=>month.items||[]).filter(CurrentAffairsLanguage.isImportant).sort((a,b)=>String(b.published).localeCompare(String(a.published))).slice(0,3);
+    const items=(news.months||[]).flatMap(month=>month.items||[]);
+    const stories=items.filter(CurrentAffairsLanguage.isImportant).sort((a,b)=>b.published.localeCompare(a.published)).slice(0,3);
     const target=element.querySelector('#today-news');if(!target)return;
     target.innerHTML=stories.length?stories.map(story=>{
       const copy=CurrentAffairsLanguage.forIssue(story);
-      return `<article class="today-story"><a href="#current/${esc(String(story.published).slice(0,7))}/${esc(story.id)}">${esc(copy.title)}</a><p class="today-note">${esc(copy.short)}</p></article>`;
+      return `<article class="today-story"><a href="#current/${esc(String(story.published).slice(0,7))}/${esc(story.id)}">${esc(copy.title)}</a><p class="today-note"><time datetime="${esc(story.published)}">${esc(new Date(story.published+'T12:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))}</time> · ${esc(copy.short)}</p></article>`;
     }).join(''):'<p>No stories yet. Open current affairs to choose a month.</p>';
   }
   function syncCountdown(){if(!host)return;const node=host.querySelector('#today-countdown');if(!node)return;try{const plan=JSON.parse(localStorage.getItem(`crack-ias-planner-${accountId}-v1`)||'{}');if(/^\d{4}-\d{2}-\d{2}$/.test(plan.exam)){const target=new Date(plan.exam+'T00:00:00');const now=new Date();const days=Math.round((Date.UTC(target.getFullYear(),target.getMonth(),target.getDate())-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);node.textContent=days<0?'Exam date passed':days===0?'Exam day':days+' days to exam';}else node.textContent='Set exam date in Planner';}catch{node.textContent='Set exam date in Planner';}}

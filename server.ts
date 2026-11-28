@@ -14,6 +14,7 @@ import {
   verifyPassword,
 } from "./auth.ts";
 import { getCurrentAffairs, getCurrentAffairsArchive } from "./current-affairs.ts";
+import { collectCurrentAffairs, ensureCurrentAffairsTable, loadSavedCurrentAffairs } from "./current-affairs-store.ts";
 import { getAttempt, getPerformance, getTracker, gradeQuiz, gradeTest, isQuizSubject, listAttempts, saveAttempt, startQuiz, startTest, subjectLabel } from "./quiz.ts";
 import { addMaterial, deleteMaterial, listFacultyMaterials, listPublishedMaterials, promoteToFaculty } from "./materials.ts";
 import {
@@ -322,7 +323,11 @@ const server = createServer(async (req, res) => {
 
     if (req.method === "GET" && url.pathname === "/api/current-affairs/archive") {
       if (!(await requireAccount(req, res))) return;
-      send(res, 200, await getCurrentAffairsArchive());
+      const saved = loadSavedCurrentAffairs().catch(error => {
+        console.error("Could not read saved current affairs.", error);
+        return [];
+      });
+      send(res, 200, await getCurrentAffairsArchive(saved));
       return;
     }
 
@@ -630,7 +635,17 @@ const server = createServer(async (req, res) => {
 });
 
 await ensureAuthTables();
+await ensureCurrentAffairsTable();
 
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`Crack IAS listening on port ${PORT}`);
+  if (process.env.NODE_ENV === "production") {
+    const collect = () => {
+      void collectCurrentAffairs().catch(error => console.error("Current affairs collection failed.", error));
+    };
+    collect();
+    const timer = setInterval(collect, 60 * 60 * 1000);
+    timer.unref();
+    server.once("close", () => clearInterval(timer));
+  }
 });

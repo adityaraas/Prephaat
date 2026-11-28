@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const archive = JSON.parse(readFileSync('public/data/monthly-current-affairs.json', 'utf8'));
+const snapshot = JSON.parse(readFileSync('public/data/current-affairs-latest.json','utf8'));
+const november = snapshot.months.find(month => month.id === '2026-11');
 const all = archive.months.flatMap(month => month.items);
 const imageIndex=JSON.parse(readFileSync('public/data/current-affairs-images.json','utf8'));
 assert(Object.keys(imageIndex).length>150);
@@ -41,12 +43,13 @@ const host = { dataset: {}, innerHTML: '',
   querySelector(selector) { if (!nodes.has(selector)) nodes.set(selector, { innerHTML: '', textContent: '', focus() {}, scrollIntoView() {} }); return nodes.get(selector); },
   querySelectorAll() { return buttons; }, addEventListener(event, handler) { handlers[event] = handler; },
 };
-const location = { hash: '#current' }; let fetches = 0;
+const location = { hash: '#current' }; let fetches = 0, liveArchive = archive;
 let savedRevision;
 const context = vm.createContext({ window: { location }, history: { replaceState(_, __, hash) { location.hash = hash; } }, AbortSignal, URL,
   PrepDesk:{addRevision(entry){savedRevision=entry;return true;}},
-  fetch: async url => { fetches++; return { ok: true, json: async () => url==='/data/current-affairs-images.json'?imageIndex:archive }; },
+  fetch: async url => { fetches++; return { ok: true, json: async () => url==='/data/current-affairs-images.json'?imageIndex:url==='/api/current-affairs/archive'?liveArchive:archive }; },
 });
+vm.runInContext(readFileSync('public/current-affairs-briefs.js','utf8'),context);
 vm.runInContext(readFileSync('public/current-affairs-language.js','utf8')+'\nglobalThis.language=CurrentAffairsLanguage;',context);
 assert.equal(context.language.plain('RBI and tariffs'),'Reserve Bank of India and import taxes');
 assert.equal(context.language.plain('CPI forms human chain'),'CPI forms human chain');
@@ -88,32 +91,34 @@ assert(!host.innerHTML.includes('ca-controls'));
 const nav=host.innerHTML.match(/<nav class="ca-months"[\s\S]*?<\/nav>/)[0];
 assert(!nav.includes('<small>')&&!nav.includes('stories'),'Month bar must contain only month labels');
 const cards=()=>host.querySelector('#ca-stories').innerHTML;
+const headlines=()=>host.querySelector('#ca-headline-list').innerHTML;
 const cardCount=()=> (cards().match(/class="ca-story"/g)||[]).length;
 const initialMonthItems=important.filter(item=>item.published.startsWith(archive.months[0].id));
 assert.equal(cardCount(),initialMonthItems.length,'Every selected-month snippet is visible without paging');
 for(const item of initialMonthItems)assert(cards().includes(`id="ca-${item.id}"`));
 assert(!host.innerHTML.includes('ca-prev')&&!host.innerHTML.includes('ca-next'));
-assert(!cards().includes('target="_blank"'));
-assert(!cards().includes('data-ca-open'),'Titles do not navigate away from the list');
+assert.match(cards(), /target="_blank" rel="noopener noreferrer">Full report/);
+assert.match(cards(), /class="ca-card-grid"/);
+assert.match(host.innerHTML, /<h3 id="ca-headlines-title">Headlines by date/);
 assert(!cards().includes('Why it matters:')&&!cards().includes('For your exam:'));
 assert(!cards().includes('current-affairs-editorial'));
 const ids=[...cards().matchAll(/\sid="([^"]+)"/g)].map(match=>match[1]);
 assert.equal(new Set(ids).size,ids.length,'Inline questions, notes and save messages need unique IDs');
-// Headline clicks toggle notes in place, without changing the snippet list or URL.
+for (const item of initialMonthItems) {
+  const article=cards().match(new RegExp(`<article class="ca-story" id="ca-${item.id}"[\\s\\S]*?</article>`))[0];
+  assert(article.includes(`datetime="${item.published}"`));
+  assert.match(article, /class="ca-card-title"[^>]+aria-controls="ca-notes-/);
+  assert(headlines().includes(`class="ca-headline" href="${item.url.replace(/&/g,'&amp;')}" target="_blank" rel="noopener noreferrer"`));
+}
 const headlineId=initialMonthItems[0].id;
-const notes=host.querySelector(`#ca-notes-${headlineId}`);notes.open=false;
-const attrs={};
-const headline={dataset:{caHeadline:headlineId},setAttribute(name,value){attrs[name]=value;}};
-nodes.set(`[data-ca-headline="${headlineId}"]`,headline);
-const currentHash=location.hash, unchangedCards=cards();
-const clickHeadline=()=>handlers.click({target:{closest:selector=>selector==='[data-ca-headline]'?headline:null}});
-clickHeadline();assert.equal(notes.open,true);assert.equal(attrs['aria-expanded'],'true');
-assert.equal(cards(),unchangedCards);assert.equal(location.hash,currentHash);
-clickHeadline();assert.equal(notes.open,false);assert.equal(attrs['aria-expanded'],'false');
-notes.open=true;
-handlers.toggle({target:{id:`ca-notes-${headlineId}`,open:true,matches:()=>true}});
-assert.equal(attrs['aria-expanded'],'true','Native More notes toggles also keep the headline state in sync');
-notes.open=false;
+const firstNotes=host.querySelector(`#ca-notes-${headlineId}`);
+handlers.click({target:{closest:selector=>selector==='[data-ca-notes]'?{dataset:{caNotes:headlineId}}:null}});
+assert.equal(firstNotes.open,true);
+handlers.click({target:{closest:selector=>selector==='[data-ca-notes]'?{dataset:{caNotes:headlineId}}:null}});
+assert.equal(firstNotes.open,false);
+context.monthly.openItem(headlineId);
+assert.equal(host.querySelector(`#ca-notes-${headlineId}`).open,true);
+
 const initial=cards();
 context.monthly.openItem(initialMonthItems.at(-1).id);
 assert.equal(cards(),initial,'Following a story link keeps all snippets in place');
@@ -123,16 +128,17 @@ assert.equal(cardCount(),2);
 assert.equal(location.hash,'#current/'+oldest.id);
 context.monthly.openItem(important[0].id);
 const brief=cards();
-assert.match(brief,/More notes/);
+assert.match(brief,/Study notes/);
 assert(!brief.includes('Why it matters:')&&!brief.includes('For your exam:'));
 assert.match(brief,/Prelims practice/);
+assert.match(brief,/class="ca-short"/);
 assert.match(brief,/Mains GS syllabus/);
 assert.match(brief,/Practice question, not a past UPSC question/);
 for(const heading of ['Why in the news?','Background','Key developments','Significance','Challenges','Way forward','Prelims focus','Mains practice'])assert(brief.includes('>'+heading+'<'),heading);
 assert.match(brief,/<table>/);
 assert.match(brief,/scope="row"/);
 assert.match(brief,/Study explanations|study explanations/);
-assert.match(brief,/<details class="ca-extra-study"[^>]*><summary>More notes/);
+assert.match(brief,/<details class="ca-extra-study"[^>]*>\s*<summary>Study notes/);
 assert(!brief.includes('ca-key-points'),'Default story stays a single short paragraph');
 const question=context.exam.forIssue(important[0]);
 const inputSelector=`input[name="ca-q-${important[0].id}"]:checked`;
@@ -163,7 +169,7 @@ assert.equal(savedRevision.title,context.language.forIssue(important[0]).title);
 await context.monthly.mount(host);
 assert.match(cards(),/ca-story/,'Deep link restores the month list and scrolls to the snippet');
 assert(!cards().includes('class="ca-brief"'));
-assert(!cards().includes('target="_blank"'));
+assert.match(cards(), /target="_blank" rel="noopener noreferrer">Reference/);
 assert.equal(cardCount(),initialMonthItems.length);
 const excluded=all.find(item=>!context.language.isImportant(item));
 const before=cards();context.monthly.openItem(excluded.id);assert.equal(cards(),before,'Excluded stories must not reopen through old links');
@@ -177,12 +183,50 @@ assert(removed);
 assert.equal(context.monthly.getSearchItems().length,important.length);
 assert(context.monthly.getSearchItems().every(item=>item.tags.some(tag=>tag.startsWith('GS '))));
 assert(fetches<=4);
+const live=november.items.find(item=>item.url.includes('prid=64062'));
+const unprepared=november.items.find(item=>!context.language.isImportant(item));
+liveArchive={...archive,digest:{date:'2026-11-29',edition:unprepared.published,ids:[unprepared.id]},liveAvailable:true,
+  months:[{id:november.id,items:[live,unprepared]},...archive.months]};
+location.hash='#current';
+await new Promise(resolve=>setImmediate(resolve));
+await context.monthly.refresh();
+assert(!host.innerHTML.includes('Daily UPSC digest'));
+assert(!host.innerHTML.includes(live.url.replace(/&/g,'&amp;')));
+assert(cards().includes(live.url.replace(/&/g,'&amp;')));
+assert.equal((headlines().match(/class="ca-headline"/g)||[]).length,1);
+assert.match(cards(),/class="ca-prelims"/);
+assert.match(cards(),/class="ca-short"/);
+assert(!cards().includes(unprepared.id));
 // Mobile shows the same complete month; CSS changes only the number of columns.
 const mobileNodes=new Map();
 const mobileHost={dataset:{},innerHTML:'',querySelector(selector){if(!mobileNodes.has(selector))mobileNodes.set(selector,{innerHTML:'',textContent:'',focus(){},scrollIntoView(){}});return mobileNodes.get(selector);},querySelectorAll(){return [];},addEventListener(){}};
 const mobile=vm.createContext({window:{location:{hash:'#current'},matchMedia(){throw Error('No viewport-based paging');}},URL,AbortSignal,history:{replaceState(){}},fetch:async url=>({ok:true,json:async()=>url==='/data/current-affairs-images.json'?imageIndex:archive})});
-for(const file of ['current-affairs-language.js','current-affairs-exam.js','current-affairs-analysis.js','current-affairs.js'])vm.runInContext(readFileSync('public/'+file,'utf8'),mobile);
+for(const file of ['current-affairs-briefs.js','current-affairs-language.js','current-affairs-exam.js','current-affairs-analysis.js','current-affairs.js'])vm.runInContext(readFileSync('public/'+file,'utf8'),mobile);
 await vm.runInContext('MonthlyCurrentAffairs.mount(globalThis.testHost)',Object.assign(mobile,{testHost:mobileHost}));
 assert.equal((mobileHost.querySelector('#ca-stories').innerHTML.match(/class="ca-story"/g)||[]).length,initialMonthItems.length);
 assert(!mobileHost.innerHTML.includes('ca-next')&&!mobileHost.innerHTML.includes('ca-prev'));
-console.log(`PASS: ${important.length} relevant briefs; complete monthly snippets on desktop/mobile, no new-tab links, magazine-style analysis for every brief, inline questions, year navigation and source images.`);
+const offline = vm.createContext({
+  window:{location:{hash:'#current'}}, URL, AbortSignal, history:{replaceState(){}}, testHost:mobileHost,
+  fetch:async url=>({ok:url!=='/api/current-affairs/archive',json:async()=>url==='/data/current-affairs-images.json'?imageIndex:snapshot}),
+});
+for(const file of ['current-affairs-briefs.js','current-affairs-language.js','current-affairs-exam.js','current-affairs-analysis.js','current-affairs.js'])vm.runInContext(readFileSync('public/'+file,'utf8'),offline);
+await vm.runInContext('MonthlyCurrentAffairs.mount(globalThis.testHost)',offline);
+assert.equal(mobileHost.querySelector('#ca-month-title').textContent,'November 2026');
+const novemberRows=mobileHost.querySelector('#ca-stories').innerHTML;
+const novemberHeadlines=mobileHost.querySelector('#ca-headline-list').innerHTML;
+const displayedDates=[...novemberHeadlines.matchAll(/class="ca-story-date" datetime="([^"]+)"/g)].map(match=>match[1]);
+const selected=november.items.filter(context.language.isImportant);
+assert.equal(selected.length,7);
+assert.equal(displayedDates.length,selected.length);
+assert.deepEqual(displayedDates,[...displayedDates].sort().reverse());
+assert.equal((novemberHeadlines.match(/class="ca-headline" href="https:\/\//g)||[]).length,selected.length);
+for(const issue of selected) {
+  const article=novemberRows.match(new RegExp(`<article class="ca-story" id="ca-${issue.id}"[\\s\\S]*?</article>`))[0];
+  for(const heading of ['Why in the news?','Background','Key developments','Significance','Challenges','Way forward','Prelims focus','Prelims practice','Mains practice']){
+    assert(article.includes('>'+heading+'<'),issue.id+' is missing '+heading);
+  }
+  const question=context.exam.forIssue(issue);
+  assert.equal(new Set(question.options).size,4);
+  assert(question.options[question.answer]&&question.explanation);
+}
+console.log(`PASS: ${selected.length} November briefs match the earlier study sections and hide unprepared headlines.`);

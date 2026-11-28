@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {indiaDate,mergeCurrentArchive,syllabusFor,type StudyArchive,type StudyIssue} from '../current-affairs-study.ts';
+import {dailyDigest,indiaDate,mergeCurrentArchive,syllabusFor,type StudyArchive,type StudyIssue} from '../current-affairs-study.ts';
+import {getCurrentAffairsArchive} from '../current-affairs.ts';
 
 const item=(overrides:Partial<StudyIssue>={}):StudyIssue=>({id:'a',title:'Inflation statistics released',published:'2026-10-27',url:'https://www.pib.gov.in/PressReleasePage.aspx?PRID=123&lang=1',source:'PIB',topics:['Economy'],whyInNews:'Reported development',summary:['Source-checked summary'],syllabus:syllabusFor('CPI inflation'),...overrides});
 const archive=(items:StudyIssue[]=[]):StudyArchive=>({generatedAt:'2026-10-04T00:00:00Z',range:{start:'2025-04-04',end:'2026-10-04'},selection:'Study issues',months:[{id:'2026-10',partial:true,items}]});
@@ -24,6 +25,20 @@ test('rolling coverage extends through today while preserving actual source date
   assert.equal(result.range.end,'2026-10-28');assert.equal(result.range.start,'2025-04-28');assert.equal(result.latestPublished,'2026-10-27');
   assert.equal(result.months.length,19);assert.equal(result.months[0].items[0].published,'2026-10-27');
 });
+test('the daily digest prioritises major developments and covers different subjects',()=>{
+  const development=item({id:'policy',title:'RBI Monetary Policy Committee holds repo rate'});
+  const duplicate=item({id:'copy',title:'RBI Monetary Policy Committee holds repo rate!'});
+  const other=item({id:'agriculture',title:'Agricultural exports increase'});
+  const environment=item({id:'wetland',title:'Wetland conservation updated',syllabus:syllabusFor('Wetland conservation')});
+  const older=item({id:'old',published:'2026-10-20'});
+  const future=item({id:'future',published:'2026-10-29'});
+  const digest=dailyDigest([other,environment,development,duplicate,older,future],'2026-10-28');
+  assert.deepEqual(digest,{date:'2026-10-28',edition:'2026-10-27',ids:['policy','wetland','agriculture']});
+  assert.deepEqual(dailyDigest([older],'2026-10-28'),{date:'2026-10-28',edition:null,ids:[]});
+  assert.deepEqual(dailyDigest([development,future],'2026-10-29').ids,['future']);
+  assert.deepEqual(syllabusFor('RBI imposes monetary penalty on a co-operative bank'),[]);
+  assert.deepEqual(syllabusFor('Commerce Ministry organises series of workshops on free trade agreements'),[]);
+});
 test('curated explanations override live headlines for the same PIB release',()=>{
   const prepared=item({id:'prepared',summary:['Prepared explanation']});
   const live=item({id:'live',url:'https://pib.gov.in/PressReleasePage.aspx?lang=1&PRID=123&reg=3',summary:[]});
@@ -40,4 +55,37 @@ test('the published archive has official additions and explicit current coverage
   assert(added.length>=15);assert(data.range.end>='2026-10-28');
   assert(added.every((entry:any)=>entry.summary.length===10&&entry.syllabus.length));
   assert(added.some((entry:any)=>entry.syllabus.some((link:any)=>link.paper==='GS I')));
+});
+
+test('live PIB and RBI releases reach the current edition with original publication dates',async t=>{
+  const today=indiaDate();
+  const dateText=new Date(today+'T12:00:00Z').toUTCString().slice(5,16);
+  const courtTitle='Supreme Court upholds protections in an electoral law';
+  const rbiTitle='RBI Monetary Policy Committee publishes its resolution';
+  const rss=(title:string,url:string)=>`<item><title>${title}</title><link>${url}</link><pubDate>${dateText} 12:00:00 GMT</pubDate></item>`;
+  t.mock.method(globalThis,'fetch',async (url:string)=>{
+    if(url.includes('AllRelease.aspx'))return new Response(`<li><a href="PressReleseDetail.aspx?PRID=987654321">${courtTitle}</a><span>Posted on: ${dateText}</span></li>`);
+    if(url.includes('pressreleases_rss.xml'))return new Response('<rss>'+rss(rbiTitle,'http://rbi.org.in/scripts/?id=4321')+
+      rss('RBI imposes monetary penalty on a bank','https://rbi.org.in/scripts/penalty')+'</rss>');
+    if(url.includes('RssMain.aspx'))return new Response('<rss>'+rss(courtTitle,'https://pib.gov.in/PressReleaseDetail.aspx?PRID=987654321')+'</rss>');
+    return new Response(null,{status:503});
+  });
+  const savedDate=new Date(today+'T12:00:00Z');
+  savedDate.setUTCDate(savedDate.getUTCDate()-45);
+  const savedIssue=item({
+    id:'persisted-current-affairs',
+    kind:'Live source headline',
+    priority:8,
+    published:savedDate.toISOString().slice(0,10),
+    url:'https://www.pib.gov.in/PressReleasePage.aspx?PRID=987654322',
+  });
+  const result=await getCurrentAffairsArchive(Promise.resolve([savedIssue]));
+  const digest=result.digest as ReturnType<typeof dailyDigest>;
+  const live=result.months.flatMap(month=>month.items).filter(issue=>issue.kind==='Live source headline'&&issue.priority&&issue.published===today);
+  assert.equal(result.liveAvailable,true);
+  assert.equal(digest.edition,today);
+  assert.deepEqual(live.map(issue=>issue.title).sort(),[courtTitle,rbiTitle].sort());
+  assert(live.every(issue=>issue.published===today&&digest.ids.includes(issue.id)));
+  assert(live.every(issue=>issue.url.startsWith('https://')));
+  assert(result.months.flatMap(month=>month.items).some(issue=>issue.id===savedIssue.id));
 });
