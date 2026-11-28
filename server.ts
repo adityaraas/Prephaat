@@ -60,6 +60,7 @@ const mime: Record<string, string> = {
 
 const pages: Record<string, string> = {
   "/": "index.html",
+  "/login": "login.html",
   "/signup": "signup.html",
   "/home": "home.html",
   "/analytics": "performance.html",
@@ -184,10 +185,10 @@ function parseSignup(body: unknown) {
 
 function parseLogin(body: unknown) {
   const input = asObject(body);
-  const email = String(input.email ?? "").trim().toLowerCase();
+  const identifier = String(input.email ?? "").trim().toLowerCase();
   const password = String(input.password ?? "");
-  if (!email || !password) throw new Error("Email and password are required");
-  return { email, password };
+  if (!identifier || !password) throw new Error("Email or username and password are required");
+  return { identifier, password };
 }
 
 async function requireAccount(req: IncomingMessage, res: ServerResponse) {
@@ -312,20 +313,25 @@ const server = createServer(async (req, res) => {
 
     if (req.method === "POST" && url.pathname === "/api/login") {
       try {
-        const { email, password } = parseLogin(await readJson(req));
-        const [account] = await sql<Array<{ id: number; name: string; email: string; mobile_no: string | null; password_hash: string | null; role: import('./roles.ts').AccountRole }>>`
+        const { identifier, password } = parseLogin(await readJson(req));
+        const emailLogin = identifier.includes("@");
+        const match = emailLogin ? sql`email = ${identifier}` : sql`lower(name) = ${identifier}`;
+        const matches = await sql<Array<{ id: number; name: string; email: string; mobile_no: string | null; password_hash: string | null; role: import('./roles.ts').AccountRole }>>`
           SELECT id, name, email, mobile_no, password_hash, role
           FROM accounts
-          WHERE email = ${email}
+          WHERE ${match}
+          LIMIT 2
         `;
+        // Signup names are not unique. Accounts with matching names can always use email.
+        const account = matches.length === 1 ? matches[0] : undefined;
         if (!account?.password_hash) {
           send(res, 401, {
-            error: account ? "This account uses Google. Please sign in with Google." : "Invalid email or password",
+            error: account && emailLogin ? "This account uses Google. Please sign in with Google." : "Invalid sign-in details. Try your account email and password.",
           });
           return;
         }
         if (!(await verifyPassword(password, account.password_hash))) {
-          send(res, 401, { error: "Invalid email or password" });
+          send(res, 401, { error: "Invalid sign-in details. Try your account email and password." });
           return;
         }
         const token = await createSession(account.id);

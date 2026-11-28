@@ -1,8 +1,5 @@
-﻿.landing .shell { grid-template-columns:minmax(0,1.4fr) minmax(360px,1fr); }
-.landing .shell .prep-intro { display:flex; flex-direction:column; justify-content:center; padding:24px clamp(18px,4vw,60px) 34px; background:radial-gradient(ellipse at 60% 50%,#193957,#0b1b32 74%); color:#f5f9ff; }
+.landing .prep-intro { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:center; gap:clamp(24px,5vw,80px); padding:32px clamp(18px,4vw,60px) 34px; background:radial-gradient(ellipse at 60% 50%,#193957,#0b1b32 74%); color:#f5f9ff; }
 .landing .prep-intro::before { display:none; }
-.landing .prep-intro .topbar { justify-content:space-between; align-items:center; gap:8px 14px; margin-bottom:clamp(20px,4vh,48px); color:#c7d7e9; }
-.landing .prep-intro .topbar > span:first-child { color:#fff; font-size:17px; font-weight:800; }
 .landing .prep-intro .hero-copy { margin:0; max-width:680px; text-align:left; }
 .landing .prep-intro .hero-copy h1 { color:#f5f9ff; font-size:clamp(38px,5vw,73px); font-weight:800; line-height:1.02; letter-spacing:-.055em; }
 .landing .hero-copy h1 span { display:block; color:#ffca69; }
@@ -40,8 +37,7 @@
 .welcome-ticker-window:focus .welcome-ticker-headlines[aria-hidden] { display:none; }
 
 @media(max-width:900px) {
-  .landing .shell { grid-template-columns:minmax(0,1fr); }
-  .landing .shell .prep-intro { padding:22px clamp(16px,5vw,36px) 26px; }
+  .landing .prep-intro { grid-template-columns:1fr; padding:22px clamp(16px,5vw,36px) 26px; }
   .welcome-stage { height:clamp(240px,48vw,395px); }
 }
 @media(max-width:450px) {
@@ -57,3 +53,18 @@
   .welcome-ticker-window:has([data-loop]) { overflow-x:auto; }
   .welcome-ticker-headlines[aria-hidden] { display:none; }
 }
+
+.landing-header { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px clamp(18px,4vw,60px); background:#0b1b32; border-bottom:1px solid #ffffff26; color:#f5f9ff; }
+.landing-brand, .landing-sign-in { display:inline-flex; align-items:center; gap:10px; min-height:44px; color:#f5f9ff; text-decoration:none; font-weight:800; }
+.landing-brand img { border-radius:9px; }
+.landing-sign-in { padding:7px 16px; border:1px solid #a7bed6; border-radius:9px; }
+.landing-sign-in:hover { background:#ffffff15; }
+.landing-exams { color:#c7d7e9; font-size:13px; }
+.sign-in-dialog, .direct-login-panel { width:min(460px,calc(100% - 30px)); padding:clamp(22px,5vw,36px); background:var(--site-card); color:var(--site-ink); border:1px solid var(--site-line); border-radius:17px; }
+.sign-in-dialog { max-height:calc(100dvh - 30px); overflow:auto; }
+.sign-in-dialog::backdrop { background:#081528d9; }
+.sign-in-close { display:grid; place-items:center; position:absolute; right:12px; top:12px; width:44px; height:44px; padding:0; border:1px solid var(--site-line); border-radius:8px; background:var(--site-card); color:var(--site-ink); font-size:24px; cursor:pointer; }
+.sign-in-dialog .brand-row { padding-right:48px; }
+.direct-login { min-height:100dvh; display:grid; place-items:center; padding:18px 0; background:#0b1b32; }
+.direct-login-back { display:inline-flex; align-items:center; min-height:44px; margin-bottom:12px; }
+@media(max-width:470px) { .landing-exams { display:none; } }
