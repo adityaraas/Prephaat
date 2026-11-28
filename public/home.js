@@ -8,8 +8,6 @@ const quizHistoryEl = document.getElementById("quiz-history");
 const quizHistoryContent = document.getElementById("quiz-history-content");
 const quizStagesEl = document.getElementById("quiz-stages");
 const tabsEl = document.getElementById("tabs");
-const syllabusContent = document.getElementById("syllabus-content");
-const syllabusBox = document.getElementById("syllabus-box");
 const pyqEl = document.getElementById("pyq");
 const pyqBoard = document.getElementById("pyq-board");
 const pyqExamEl = document.getElementById("pyq-exam");
@@ -24,8 +22,6 @@ const mappingEl = document.getElementById("mapping");
 let newsItems = [];
 let studyData = null;
 let resourceData = null;
-let syllabusData = null;
-let activeExam = "upsc";
 const testParams = new URLSearchParams(window.location.search);
 const testPage = window.location.pathname === "/test" || testParams.has("testId");
 if (testPage) {
@@ -236,9 +232,9 @@ function renderTabs() {
   tabsEl.innerHTML = items.map((item, index) => `<button type="button" data-tab="${item.id}" class="${index === 0 ? "on" : ""}">${SiteTheme.icon(item.id)}<span>${escapeHtml(item.label)}</span></button>`).join("");
 }
 
-async function showTab(id) {
+async function showTab(id, resource) {
   if(id==='answer-writing'){location.href='/answer-writing.html';return;}
-  if(id==='planner'||id==='analytics'){location.href=id==='planner'?'/planner.html':'/performance.html';return;}
+  if(id==='analytics'){location.href='/performance.html';return;}
   const isToday=id==='today';
   document.getElementById('today').hidden=!isToday;
   window.dispatchEvent(new CustomEvent('site-section-change', { detail: id }));
@@ -284,7 +280,7 @@ async function showTab(id) {
   } else if (isMapping) {
     MappingStudy.mount(document.getElementById("mapping-board"));
   } else if (!isNews) {
-    await renderSubject(id);
+    await renderSubject(id, resource);
   }
 }
 
@@ -622,7 +618,7 @@ function extraModulesHtml(id, heading = "More material") {
     .join("")}`;
 }
 
-async function renderSubject(id) {
+async function renderSubject(id, resource) {
   const subject = studyData.subjects.find((entry) => entry.id === id);
   if (!subject) return;
   if (id === 'governance') {
@@ -699,7 +695,7 @@ async function renderSubject(id) {
     <h2>Exam lens</h2>
     ${modules}
   `;
-  ResourceLibrary.mount(document.getElementById("subject-resources"), { subject: id });
+  ResourceLibrary.mount(document.getElementById("subject-resources"), { subject: id, resource });
 }
 
 function testStartLink(id, label, accessibleName = label) {
@@ -896,24 +892,6 @@ async function loadTest(testId) {
   }
 }
 
-function renderSyllabus() {
-  const exam = syllabusData[activeExam];
-  syllabusContent.innerHTML = `<p class="meta" style="color:#c8bedd">${escapeHtml(exam.exam)}</p>${exam.stages
-    .map(
-      (stage) => `
-        <h3>${escapeHtml(stage.name)}</h3>
-        ${stage.papers
-          .map(
-            (paper) => `
-              <h4 data-hit="syl:${escapeHtml(paper.title)}">${escapeHtml(paper.title)}</h4>
-              <ul>${paper.points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>
-            `
-          )
-          .join("")}`
-    )
-    .join("")}`;
-}
-
 function clipText(value, max = 140) {
   const text = String(value || "").replace(/\s+/g, " ").trim();
   if (text.length <= max) return text;
@@ -1086,25 +1064,6 @@ function rebuildSearchIndex() {
       tab: "survey",
     });
   }
-  if (syllabusData) {
-    for (const examId of Object.keys(syllabusData)) {
-      const exam = syllabusData[examId];
-      for (const stage of exam.stages || []) {
-        for (const paper of stage.papers || []) {
-          const body = (paper.points || []).join(" ");
-          pushSearchDoc({
-            kind: "Syllabus",
-            title: `${exam.exam} · ${paper.title}`,
-            snippet: clipText(body),
-            body: `${stage.name} ${body}`,
-            tab: "current",
-            exam: examId,
-            hit: `syl:${paper.title}`,
-          });
-        }
-      }
-    }
-  }
   for (const [examId, bank] of Object.entries(pyqBanks)) {
     for (const paper of bank.papers || []) {
       for (const item of paper.questions || []) {
@@ -1221,22 +1180,6 @@ function scrollHit(hit) {
 async function openSearchResult(item) {
   if (!item) return;
   closeSearchPanel();
-  if (item.resourceId) {
-    window.location.href = `/library?resource=${encodeURIComponent(item.resourceId)}`;
-    return;
-  }
-  if (item.kind === "Syllabus") {
-    activeExam = item.exam || activeExam;
-    for (const tab of document.querySelectorAll(".syllabus-tabs button")) {
-      tab.classList.toggle("on", tab.dataset.exam === activeExam);
-    }
-    syllabusBox.classList.remove("closed");
-    document.getElementById("syllabus-toggle").setAttribute("aria-expanded", "true");
-    document.getElementById("syllabus-toggle").setAttribute("aria-label", "Collapse syllabus");
-    renderSyllabus();
-    scrollHit(item.hit);
-    return;
-  }
   if (item.ncertClass && ncertClass[item.tab] !== undefined) {
     ncertClass[item.tab] = item.ncertClass;
   }
@@ -1248,7 +1191,7 @@ async function openSearchResult(item) {
   }
   if (item.quizSubject) quizSubject = item.quizSubject;
   if (item.courseDay) history.replaceState(null, "", `#${item.tab === "history" ? "" : item.tab + "-"}day-${item.courseDay}`);
-  await showTab(item.tab);
+  await showTab(item.tab, item.resourceId);
   if (item.currentAffairId) MonthlyCurrentAffairs.openItem(item.currentAffairId);
   if (item.courseDay) document.getElementById("lesson-title")?.focus();
   if (item.quizSubject) loadQuiz(item.quizSubject);
@@ -1326,7 +1269,7 @@ function tabFromHash() {
   if(hash.startsWith('current'))return 'current';
   if(/^day-\d+$/.test(hash))return 'history';
   const subject=studyData?.subjects.find(subject=>hash===subject.id||hash.startsWith(subject.id+'-day-'));
-  return subject?.id || (['answer-writing','today','planner','analytics','quiz','pyq','survey','mapping'].includes(hash)?hash:'today');
+  return subject?.id || (['answer-writing','today','analytics','quiz','pyq','survey','mapping'].includes(hash)?hash:'today');
 }
 window.addEventListener('hashchange',()=>{if(studyData&&!testPage)showTab(tabFromHash());});
 document.addEventListener('current-affairs-updated',()=>{if(!studyData||testPage)return;newsItems=MonthlyCurrentAffairs.getSearchItems();rebuildSearchIndex();});
@@ -1525,23 +1468,6 @@ subjectEl.addEventListener("click", (event) => {
   loadQuiz(quizSubject);
 });
 
-document.getElementById("syllabus-toggle").addEventListener("click", (event) => {
-  event.stopPropagation();
-  location.href = "/syllabus";
-});
-
-document.querySelector(".syllabus-tabs").addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-exam]");
-  if (!button) return;
-  activeExam = button.dataset.exam;
-  for (const tab of document.querySelectorAll(".syllabus-tabs button")) {
-    tab.classList.toggle("on", tab === button);
-  }
-  renderSyllabus();
-});
-
-
-
 (async () => {
   const session = await requireSession();
   if (!session) return;
@@ -1558,22 +1484,18 @@ document.querySelector(".syllabus-tabs").addEventListener("click", (event) => {
     return;
   }
 
-  const [subjectsRes, syllabusRes, extraRes, resources] = await Promise.all([
+  const [subjectsRes, extraRes, resources] = await Promise.all([
     fetch("/data/subjects.json"),
-    fetch("/data/syllabus.json"),
     fetch("/data/extra-notes.json"),
     ResourceLibrary.load().catch(() => null),
   ]);
   resourceData = resources;
   studyData = await subjectsRes.json();
   extraNotes = extraRes.ok ? await extraRes.json() : {};
-  syllabusData = await syllabusRes.json();
   renderTabs();
-  renderSyllabus();
   bindSearch();
   rebuildSearchIndex();
   await showTab(tabFromHash());
-  if(new URLSearchParams(location.search).get("syllabus")==="1")location.replace("/syllabus");
   const requestedPractice=new URLSearchParams(location.search).get("practice");
   if(quizSubjects.some(subject=>subject.id===requestedPractice)){await showTab("quiz");await loadQuiz(requestedPractice);}
 

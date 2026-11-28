@@ -61,13 +61,10 @@ const pages: Record<string, string> = {
   "/": "index.html",
   "/signup": "signup.html",
   "/home": "home.html",
-  "/planner": "planner.html",
-  "/syllabus": "syllabus.html",
   "/analytics": "performance.html",
   "/performance": "performance.html",
   "/test": "home.html",
   "/study": "home.html",
-  "/library": "library.html",
   "/faculty": "faculty.html",
 };
 
@@ -620,6 +617,12 @@ const server = createServer(async (req, res) => {
 
     if (req.method === "GET" && url.pathname === "/health") {
       send(res, 200, { ok: true });
+      return;
+    }
+
+    if ((req.method === "GET" || req.method === "HEAD") &&
+        /^\/(?:syllabus|planner|library)(?:\.html)?\/?$/i.test(url.pathname)) {
+      redirect(res, "/home");
       return;
     }
 

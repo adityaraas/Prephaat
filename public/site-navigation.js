@@ -3,27 +3,20 @@
     ['today', 'Today', '/home#today'],
     ['current', 'Current affairs', '/home#current'],
     ['practice', 'Practice', '/home#quiz'],
-    ['syllabus', 'Syllabus', '/syllabus'],
-    ['planner', 'Planner', '/planner.html'],
-    ['library', 'Library', '/library'],
     ['performance', 'Performance', '/performance.html'],
   ];
 
   function currentSection() {
     const path = location.pathname.replace(/\/$/, '') || '/';
     if (['/performance', '/performance.html', '/analytics'].includes(path)) return 'performance';
-    if (['/planner', '/planner.html'].includes(path)) return 'planner';
-    if (['/library', '/library.html', '/study-material.html'].includes(path)) return 'library';
-    if (['/syllabus','/syllabus.html'].includes(path)) return 'syllabus';
     if (path === '/daily-digest.html') return 'current';
     if (['/test', '/prelims-practice.html', '/answer-writing', '/answer-writing.html'].includes(path)) return 'practice';
     if (path === '/crack-ias-today.html') return 'today';
     if (!['/home', '/home.html', '/study'].includes(path)) return '';
     const params = new URLSearchParams(location.search);
-    if (params.get('syllabus') === '1') return 'syllabus';
     if (params.has('testId') || params.has('practice')) return 'practice';
     const section = location.hash.slice(1).split('/')[0];
-    return section === 'quiz' ? 'practice' : ['today', 'current', 'planner', 'performance', 'syllabus'].includes(section) ? section : section === 'analytics' ? 'performance' : !section ? 'today' : '';
+    return section === 'quiz' ? 'practice' : ['today', 'current', 'performance'].includes(section) ? section : section === 'analytics' ? 'performance' : !section ? 'today' : '';
   }
 
   class SiteNavigation extends HTMLElement {
@@ -58,7 +51,7 @@
       this.onLocation = () => { update(currentSection()); setOpen(false); };
       this.onSection = event => {
         const section = event.detail === 'quiz' ? 'practice' : event.detail === 'analytics' ? 'performance' : event.detail;
-        update(new URLSearchParams(location.search).get('syllabus') === '1' ? 'syllabus' : section);
+        update(section);
       };
       this.onOutside = event => { if (!event.composedPath().includes(this)) setOpen(false); };
       window.addEventListener('hashchange', this.onLocation);
@@ -79,7 +72,7 @@
     connectedCallback() {
       const render = account => {
         const staff = account?.role === 'faculty' || account?.role === 'admin';
-        this.innerHTML = `<nav class="profile-links" aria-label="Profile navigation">${staff ? '<a id="faculty-link" href="/faculty">Faculty Desk <span aria-hidden="true">↗</span></a><a href="/records">Records <span aria-hidden="true">↗</span></a>' : ''}<a href="/library">Study Library <span aria-hidden="true">↗</span></a><a href="/performance.html">Performance <span aria-hidden="true">↗</span></a><a href="/break">Break <span aria-hidden="true">↗</span></a><a href="/home">Study Desk <span aria-hidden="true">↗</span></a></nav>`;
+        this.innerHTML = `<nav class="profile-links" aria-label="Profile navigation">${staff ? '<a id="faculty-link" href="/faculty">Faculty Desk <span aria-hidden="true">↗</span></a><a href="/records">Records <span aria-hidden="true">↗</span></a>' : ''}<a href="/performance.html">Performance <span aria-hidden="true">↗</span></a><a href="/break">Break <span aria-hidden="true">↗</span></a><a href="/home">Study Desk <span aria-hidden="true">↗</span></a></nav>`;
       };
       // No privileged links are rendered until the server confirms the role.
       render(null);
