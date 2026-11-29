@@ -77,7 +77,8 @@ if (signupForm) {
         setStatus(data.error ?? "Could not create account", "err");
         return;
       }
-      window.location.href = "/home";
+      const savingSample = new URLSearchParams(window.location.search).get("sample") === "1";
+      window.location.href = savingSample ? "/?save-sample=1#sample-prelims" : "/home";
     } catch {
       setStatus("Network error", "err");
     } finally {

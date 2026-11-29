@@ -807,7 +807,8 @@ function renderQuizBoard(review = null) {
       const letter = OPTION_LETTERS[optIndex] ?? String(optIndex + 1);
       return `<button type="button" class="${cls}" data-qid="${escapeHtml(q.id)}" data-opt="${optIndex}"><span class="opt-key">${letter}</span><span class="opt-text">${escapeHtml(opt)}</span></button>`;
     }).join("");
-    const mark = review ? (q.ok ? '<span class="tag">Correct · +2</span>' : q.chosen < 0 ? '<span class="tag">Unattempted · 0</span>' : '<span class="tag">Incorrect · −⅔</span>') : "";
+    const sample = review?.testId === "sample-prelims";
+    const mark = review ? (q.ok ? `<span class="tag">Correct · +${sample ? 1 : 2}</span>` : q.chosen < 0 ? '<span class="tag">Unattempted · 0</span>' : `<span class="tag">Incorrect · ${sample ? "0" : "−⅔"}</span>`) : "";
     const explain = review ? threeLineExplanation(q) : "";
     return `<div class="q" data-question-id="${escapeHtml(q.id)}"><h3>${index + 1}. ${escapeHtml(q.prompt)} ${mark}</h3>${options}${explain}</div>`;
   });
@@ -855,7 +856,7 @@ function loadHistory() {
     const rows = attempts.map(row => {
       const when = new Date(row.created_at).toLocaleDateString("en-IN", {dateStyle: "medium"});
       const result = `${Number(row.score ?? row.correct).toFixed(1)} / ${Number(row.maxScore ?? row.total).toFixed(0)}`;
-      const title = row.testId?.startsWith("mock-") ? "Prelims mock " + row.testId.slice(5) : row.testId === "mains-gs"
+      const title = row.testId === "sample-prelims" ? "Sample Prelims quiz" : row.testId?.startsWith("mock-") ? "Prelims mock " + row.testId.slice(5) : row.testId === "mains-gs"
         ? "Mixed General Studies" : row.title + (row.testId?.startsWith("subject-") ? " · Test " + row.testId.split("-").at(-1) : "");
       return `<li><button type="button" data-attempt="${Number(row.id)}"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(when)} · ${result}</span></button></li>`;
     });

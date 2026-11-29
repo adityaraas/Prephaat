@@ -1,0 +1,65 @@
+{
+  "subject": "polity",
+  "questions": [
+    {
+      "id": "pol-1",
+      "prompt": "The ‘basic structure’ doctrine is associated with:",
+      "options": [
+        "Kesavananda Bharati (1973)",
+        "Regulating Act 1773",
+        "Lucknow Pact 1916",
+        "Simon Commission 1927"
+      ],
+      "answer": 0,
+      "explain": "Parliament can amend, but not destroy, the Constitution’s basic structure."
+    },
+    {
+      "id": "pol-2",
+      "prompt": "73rd and 74th Amendments deal with:",
+      "options": [
+        "GST Council",
+        "Panchayats and municipalities",
+        "Official language",
+        "Emergency under Article 356 only"
+      ],
+      "answer": 1,
+      "explain": "The 73rd Amendment gave constitutional status to rural Panchayats, and the 74th did the same for urban municipalities."
+    },
+    {
+      "id": "pol-7",
+      "prompt": "A Money Bill under the Constitution can be introduced only in:",
+      "options": [
+        "Rajya Sabha",
+        "Lok Sabha",
+        "A gram sabha",
+        "NITI Aayog"
+      ],
+      "answer": 1,
+      "explain": "Article 109 bars introduction of a Money Bill in the Rajya Sabha. After the Lok Sabha passes it, the Rajya Sabha may recommend changes within 14 days."
+    },
+    {
+      "id": "pol-9",
+      "prompt": "The Finance Commission is:",
+      "options": [
+        "A statutory company",
+        "A constitutional body for Centre–State financial devolution",
+        "An NGO",
+        "A department of RBI"
+      ],
+      "answer": 1,
+      "explain": "Article 280 provides for the Finance Commission, which recommends how tax proceeds should be shared between the Union and the states."
+    },
+    {
+      "id": "pol-11",
+      "prompt": "Directive Principles are:",
+      "options": [
+        "Fully justiciable like Article 32 always",
+        "Non-justiciable goals that still guide the state",
+        "Repealed in 1950",
+        "Applicable only to Union Territories"
+      ],
+      "answer": 1,
+      "explain": "Article 37 says Directive Principles are not enforceable by courts. They guide the state in making laws and governing the country."
+    }
+  ]
+}

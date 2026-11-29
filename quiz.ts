@@ -129,6 +129,23 @@ export function gradeQuiz(subject: string, answers: Record<string, number>, ques
   return { subject, title: subjectLabel(subject), correct, total: results.length, results };
 }
 
+export function gradeSamplePrelims(answers: Record<string, number>) {
+  const sample = JSON.parse(readFileSync(new URL("./public/data/sample-prelims.json", import.meta.url), "utf8")) as {
+    subject: QuizSubject;
+    questions: Array<{ id: string; prompt: string; options: string[]; answer: number; explain: string }>;
+  };
+  const results = sample.questions.map(question => {
+    const chosen = answers[question.id];
+    if (!Number.isInteger(chosen) || chosen < 0 || chosen >= question.options.length) {
+      throw new Error("Answer all five sample questions before saving.");
+    }
+    const ok = chosen === question.answer;
+    return { id:question.id, prompt:question.prompt, options:question.options, chosen, correctIndex:question.answer,
+      ok, explain:question.explain, marks_awarded:Number(ok), max_marks:1, topic:subjectLabel(sample.subject) };
+  });
+  return {subject:sample.subject, correct:results.filter(row => row.ok).length, total:results.length, results};
+}
+
 export async function saveAttempt(
   accountId: number,
   subject: QuizSubject,
@@ -224,7 +241,8 @@ export async function getAttempt(accountId: number, attemptId: number) {
     wordLimit: Number(row.word_limit),
     topic: row.topic,
   }));
-  const label = attempt.test_id.startsWith("mock-") ? `Full-length Prelims ${attempt.test_id.slice(-1)}` : attempt.test_id.replace(/^subject-/, "").replaceAll("-", " ");
+  const label = attempt.test_id === "sample-prelims" ? "Sample Prelims quiz" : attempt.test_id.startsWith("mock-")
+    ? `Full-length Prelims ${attempt.test_id.slice(-1)}` : attempt.test_id.replace(/^subject-/, "").replaceAll("-", " ");
   return {
     id: attempt.id,
     subject: attempt.subject,

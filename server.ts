@@ -15,7 +15,7 @@ import {
 } from "./auth.ts";
 import { getCurrentAffairs, getCurrentAffairsArchive } from "./current-affairs.ts";
 import { collectCurrentAffairs, ensureCurrentAffairsTable, loadSavedCurrentAffairs } from "./current-affairs-store.ts";
-import { getAttempt, getPerformance, getTracker, gradeQuiz, gradeTest, isQuizSubject, listAttempts, saveAttempt, startQuiz, startTest, subjectLabel } from "./quiz.ts";
+import { getAttempt, getPerformance, getTracker, gradeQuiz, gradeSamplePrelims, gradeTest, isQuizSubject, listAttempts, saveAttempt, startQuiz, startTest, subjectLabel } from "./quiz.ts";
 import { addMaterial, deleteMaterial, listFacultyMaterials, listPublishedMaterials, promoteToFaculty } from "./materials.ts";
 import {
   clearGoogleStateCookie,
@@ -445,9 +445,10 @@ const server = createServer(async (req, res) => {
           send(res, 200, { ...graded, attemptId, tracker });
           return;
         }
-        const graded = gradeQuiz(subject, answers, ids);
-        if (!isQuizSubject(subject)) throw new Error("Unknown subject");
-        const attemptId = await saveAttempt(account.id, subject, graded.correct, graded.total, graded.results, undefined, undefined, undefined, undefined, timings);
+        const sample = body.testId === "sample-prelims";
+        const graded = sample ? gradeSamplePrelims(answers) : gradeQuiz(subject, answers, ids);
+        if (!isQuizSubject(graded.subject)) throw new Error("Unknown subject");
+        const attemptId = await saveAttempt(account.id, graded.subject, graded.correct, graded.total, graded.results, undefined, sample ? "sample-prelims" : undefined, undefined, undefined, timings);
         const tracker = await getTracker(account.id);
         send(res, 200, { ...graded, attemptId, tracker });
       } catch (err) {

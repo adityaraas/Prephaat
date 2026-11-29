@@ -10,8 +10,10 @@
     <link rel="stylesheet" href="/theme.css" />
     <script src="/theme.js?v=20261025-original-colors"></script>
     <link rel="stylesheet" href="/readability.css?v=20261025-3" />
-    <link rel="stylesheet" href="/welcome.css?v=20261129-public" />
+    <link rel="stylesheet" href="/welcome.css?v=20261129-preview" />
     <script src="/welcome.js?v=20261129-public" defer></script>
+    <script src="/current-affairs-briefs.js?v=20261129-preview" defer></script>
+    <script src="/homepage-preview.js?v=20261129-preview" defer></script>
   </head>
   <body class="landing">
     <header class="landing-header">
@@ -45,6 +47,35 @@
           </figure>
         </div>
       </section>
+      <div class="landing-sections">
+        <section id="today-affairs" aria-labelledby="today-affairs-title">
+          <h2 id="today-affairs-title">Today's Current Affairs</h2>
+          <div id="public-briefs" class="public-briefs"></div>
+        </section>
+        <section id="sample-prelims" aria-labelledby="sample-prelims-title">
+          <h2 id="sample-prelims-title">Sample Prelims quiz</h2>
+          <p>Five Indian Polity questions. One point per correct answer.</p>
+          <form id="sample-quiz">
+            <div id="sample-questions"><p>Loading sample questions…</p></div>
+            <div class="sample-actions">
+              <button class="sample-primary" type="submit" disabled>Check score</button>
+              <button type="reset" hidden>Try again</button>
+            </div>
+          </form>
+          <p id="sample-result" role="status" tabindex="-1"></p>
+          <a id="sample-signup" href="/signup?sample=1" hidden>Sign up to save your score</a>
+        </section>
+        <section aria-labelledby="features-title">
+          <h2 id="features-title">What you get</h2>
+          <ul class="landing-features">
+            <li><h3>Notes</h3><p>Subject-wise lessons organised around the syllabus.</p></li>
+            <li><h3>Current Affairs</h3><p>Source-linked briefs with Prelims facts and Mains questions.</p></li>
+            <li><h3>Prelims Mocks</h3><p>Timed papers with scoring and answer explanations.</p></li>
+            <li><h3>Mains Practice</h3><p>Practise writing and review your answer structure.</p></li>
+            <li><h3>Progress Tracking</h3><p>Track saved attempts and topics to revisit.</p></li>
+          </ul>
+        </section>
+      </div>
     </main>
     <dialog id="sign-in-dialog" class="sign-in-dialog" aria-labelledby="sign-in-title">
       <button id="close-sign-in" class="sign-in-close" type="button" aria-label="Close sign in">&times;</button>

@@ -1,6 +1,7 @@
 ﻿const CurrentAffairsBriefs = (() => {
   const briefs = {
     'rbi.org.in:64062': {
+      title: 'RBI directions on suspected money-mule accounts', published: '2026-11-27',
       short: 'RBI issued final KYC directions on temporary debit holds for suspected money-mule activity, with a common procedure and safeguards for legitimate customers.',
       paper: 'GS III', topic: 'Banking regulation and financial cybercrime',
       background: 'Money-mule accounts move illicit proceeds through the financial system. An account holder may be complicit or may have been deceived. Banks need to act quickly enough to preserve funds and distinguish suspicious activity from legitimate transactions.',
@@ -17,6 +18,7 @@
       question: {question: 'Which statement about the RBI’s November 2026 money-mule directions is correct?', options: ['They replace all KYC rules.', 'They apply only to payments banks.', 'They provide a procedure for temporary debit holds and their removal.', 'They prevent banks from implementing the procedure early.'], answer: 2, explanation: 'The directions establish a common procedure for temporary debit holds and removal. They cover several banking categories and permit early adoption.'},
     },
     'pib.gov.in:2342093': {
+      title: 'India’s final crop estimates and the kharif outlook', published: '2026-11-26',
       short: 'The Agriculture Ministry released final crop estimates for 2025–26 alongside the first advance estimates for the 2026–27 kharif season.',
       paper: 'GS III', topic: 'Agriculture, food security and crop diversification',
       background: 'Crop estimates guide decisions about procurement, buffer stocks, trade and price pressures. Advance estimates describe expected output with incomplete information. Later releases incorporate additional evidence as seasons progress.',
@@ -33,6 +35,7 @@
       question: {question: 'Which comparison best measures the change in kharif output between two years?', options: ['Kharif estimates for both years, with their revision stages stated', 'One year’s kharif estimate and the other year’s annual total', 'A crop’s MSP and its cultivated area', 'A rabi forecast and kharif procurement expenditure'], answer: 0, explanation: 'Comparing the same season and units avoids mixing different coverage periods. The estimate stage matters because preliminary figures can change.'},
     },
     'pib.gov.in:2341972': {
+      title: 'The Constitution in all 22 Scheduled languages', published: '2026-11-26',
       short: 'The Legislative Department released updated editions of the Constitution in all 22 languages listed in the Eighth Schedule on Constitution Day.',
       paper: 'GS II', topic: 'Constitutional literacy and language provisions',
       background: 'Constitution Day marks the Constituent Assembly’s adoption of the Constitution on 26 November 1949. The Constitution generally came into force on 26 January 1950. Making its text available in more languages supports public understanding of rights and institutions.',
@@ -49,6 +52,7 @@
       question: {question: 'Which part of the Constitution lists India’s Scheduled languages?', options: ['Seventh Schedule', 'Eighth Schedule', 'Ninth Schedule', 'Tenth Schedule'], answer: 1, explanation: 'The Eighth Schedule lists the Scheduled languages. The Seventh Schedule distributes legislative subjects among the Union, State and Concurrent Lists.'},
     },
     'pib.gov.in:2340255': {
+      title: 'National Board for Wildlife focuses on marine conservation', published: '2026-11-23',
       short: 'The Standing Committee of the National Board for Wildlife focused its 92nd meeting on marine conservation and released assessments of habitats and species.',
       paper: 'GS III', topic: 'Marine biodiversity and protected-area management',
       background: 'A protected area needs monitoring, enforcement and community cooperation to conserve wildlife over time. Marine species can move beyond protected boundaries, so the management of fishing, shoreline activity and habitat outside those boundaries also matters.',
@@ -65,6 +69,7 @@
       question: {question: 'Which habitat is most directly associated with dugong feeding?', options: ['Sandy nesting beaches', 'Seagrass meadows', 'Mangrove canopies', 'Rocky intertidal pools'], answer: 1, explanation: 'Dugongs are marine mammals that graze primarily on seagrass, so conservation of seagrass beds is central to their recovery.'},
     },
     'pib.gov.in:2338564': {
+      title: 'The fourth India–Japan 2+2 ministerial dialogue', published: '2026-11-19',
       short: 'India and Japan held their fourth foreign and defence ministerial dialogue in Tokyo, discussing Indo-Pacific cooperation and economic security.',
       paper: 'GS II', topic: 'India–Japan relations and Indo-Pacific cooperation',
       background: 'A bilateral 2+2 brings together the foreign and defence ministers of two countries. It lets governments align diplomatic priorities with security cooperation and discuss regional risks, maritime issues and economic resilience.',
@@ -81,6 +86,7 @@
       question: {question: 'Which ministries are represented by both sides in the India–Japan 2+2 format?', options: ['Finance and Commerce', 'Foreign Affairs and Finance', 'Foreign Affairs and Defence', 'Defence and Home Affairs'], answer: 2, explanation: 'The 2+2 is a bilateral ministerial dialogue involving foreign affairs and defence on both sides.'},
     },
     'pib.gov.in:2333145': {
+      title: 'TRAI recommendations on satellite communications', published: '2026-11-05',
       short: 'TRAI recommended a framework for authorising satellite communication network providers and assigning spectrum, including options for direct-to-device services.',
       paper: 'GS III', topic: 'Telecommunications regulation and digital infrastructure',
       background: 'Satellite connectivity can supplement terrestrial networks in remote areas, at sea or when local infrastructure is disrupted. Authorising a provider and assigning spectrum are separate decisions. Spectrum coordination matters when networks share frequencies or serve the same region.',
@@ -97,6 +103,7 @@
       question: {question: 'In a satellite communication network, what does a feeder link usually connect?', options: ['Two handsets on the ground', 'A mobile tower and a handset', 'A ground gateway and a satellite', 'A user’s phone and its Wi-Fi router'], answer: 2, explanation: 'A feeder link connects the ground gateway to the satellite. A user link connects the satellite to a user terminal or device.'},
     },
     'pib.gov.in:2332152': {
+      title: 'NITI Aayog and TEXMiN collaborate on critical minerals', published: '2026-11-03',
       short: 'NITI Aayog and TEXMiN agreed to collaborate on research, technology development and policy support for India’s critical mineral value chains.',
       paper: 'GS III', topic: 'Critical minerals, industrial policy and resource security',
       background: 'A mineral can be critical because essential industries depend on it and its supply is vulnerable to disruption. Domestic deposits alone do not ensure supply security if processing, refining and material production depend on concentrated external sources.',
@@ -125,5 +132,18 @@
     }
   }
 
-  return {forIssue};
+  function latest(limit) {
+    return Object.entries(briefs)
+      .sort(([, a], [, b]) => b.published.localeCompare(a.published))
+      .slice(0, limit)
+      .map(([key, brief]) => {
+        const [host, release] = key.split(':');
+        const rbi = host === 'rbi.org.in';
+        const url = rbi ? `https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=${release}`
+          : `https://www.pib.gov.in/PressReleasePage.aspx?PRID=${release}&lang=1&reg=3`;
+        return {...brief, url, source:rbi?'Reserve Bank of India':'Press Information Bureau'};
+      });
+  }
+
+  return {forIssue, latest};
 })();
