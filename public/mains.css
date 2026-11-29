@@ -1,0 +1,66 @@
+.mains-page {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--site-ink);
+  background: var(--site-bg);
+  font: 1rem/1.55 "DM Sans", system-ui, sans-serif;
+}
+.mains-page * { box-sizing: border-box; }
+.mains-page [hidden] { display: none !important; }
+.mains-page a { color: var(--site-primary); font-weight: 700; text-underline-offset: 3px; }
+.mains-page :focus-visible { outline: 3px solid var(--site-focus); outline-offset: 3px; }
+.mains-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 64px;
+  padding: 8px clamp(16px, 5vw, 72px);
+  background: var(--site-header);
+}
+.mains-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--site-on-header); }
+.mains-header > a { font: 800 1.125rem Manrope, system-ui, sans-serif; text-decoration: none; }
+.mains-main { width: min(1140px, calc(100% - 32px)); margin: auto; padding: clamp(24px, 5vw, 56px) 0 64px; }
+.mains-main h1 { margin: 0 0 22px; font: 800 clamp(2rem, 5vw, 3.25rem)/1.12 Manrope, system-ui, sans-serif; letter-spacing: -.045em; }
+.mains-workspace { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 18px; align-items: start; }
+.mains-panel { min-width: 0; padding: clamp(16px, 3vw, 28px); border: 1px solid var(--site-line); border-radius: 16px; background: var(--site-card); box-shadow: var(--site-shadow); }
+.mains-notice { margin-bottom: 18px; padding: 12px 16px; border: 1px solid var(--site-line); border-radius: 10px; background: var(--site-soft); }
+.mains-question { border-top: 4px solid var(--site-primary); }
+.mains-question h2 { margin: 14px 0; font-size: clamp(1.2rem, 2vw, 1.55rem); line-height: 1.4; }
+.mains-date, .mains-meta, .mains-status { color: var(--site-muted); font-size: .9rem; }
+.mains-date { margin: 0 0 10px; }
+.mains-tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.mains-tags li { padding: 4px 10px; border-radius: 20px; color: var(--site-primary); background: var(--site-soft); font-size: .875rem; font-weight: 700; }
+.mains-timer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 14px; border-top: 1px solid var(--site-line); }
+.mains-timer [role="timer"] { color: var(--site-primary); font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mains-page button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--site-primary); border-radius: 8px; color: var(--site-on-header); background: var(--site-primary); font: inherit; font-weight: 700; cursor: pointer; }
+.mains-page button:hover { background: var(--site-primary-hover); }
+.mains-page button:disabled { opacity: .65; cursor: default; }
+.mains-page .mains-secondary { color: var(--site-primary); background: var(--site-card); }
+.mains-page .mains-secondary:hover { background: var(--site-soft); }
+.mains-editor-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.mains-editor-heading label { font-size: 1.15rem; font-weight: 800; }
+.mains-editor-heading output { color: var(--site-muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.mains-editor-heading .over-limit { color: #963934; font-weight: 700; }
+.mains-editor textarea { display: block; width: 100%; min-height: 320px; resize: vertical; padding: 14px; border: 1px solid var(--site-line); border-radius: 9px; font: inherit; color: inherit; background: var(--site-card); }
+.mains-form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 14px; }
+.mains-status:empty { display: none; }
+.mains-status { margin: 8px 0 0; }
+.mains-result { margin-top: 18px; }
+.mains-result h2 { margin: 0 0 14px; }
+.mains-outline { margin: 0; }
+.mains-outline dt { margin-top: 16px; font-weight: 800; }
+.mains-outline dd { margin: 4px 0 0; }
+.mains-outline ul { margin: 4px 0; padding-inline-start: 1.35rem; }
+.mains-outline li + li { margin-top: 5px; }
+.mains-feedback { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--site-line); }
+.mains-history { max-width: 850px; }
+.mains-history-list { display: grid; gap: 12px; }
+.mains-history-list summary { cursor: pointer; }
+.mains-history-list summary > span, .mains-history-list summary > strong { display: block; margin: 3px 0; }
+.mains-saved-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+#history-more { margin-top: 16px; }
+@media (max-width: 760px) {
+  .mains-workspace { grid-template-columns: 1fr; }
+  .mains-editor textarea { min-height: 250px; }
+}

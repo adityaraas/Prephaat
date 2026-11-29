@@ -14,6 +14,7 @@ import {
   verifyPassword,
 } from "./auth.ts";
 import { getCurrentAffairs, getCurrentAffairsArchive } from "./current-affairs.ts";
+import { currentAffairsCardFields } from "./current-affairs-study.ts";
 import { collectCurrentAffairs, ensureCurrentAffairsTable, loadSavedCurrentAffairs } from "./current-affairs-store.ts";
 import { getAttempt, getPerformance, getTracker, gradeQuiz, gradeSamplePrelims, gradeTest, isQuizSubject, listAttempts, saveAttempt, startQuiz, startTest, subjectLabel } from "./quiz.ts";
 import { addMaterial, deleteMaterial, listFacultyMaterials, listPublishedMaterials, promoteToFaculty } from "./materials.ts";
@@ -33,6 +34,8 @@ import { isStaff, staffOnlyRoute } from './roles.ts';
 import { plannerRead, plannerMutation, PlannerError } from './planner.ts';
 import { getSyllabusTree, contentSyllabusTags, validateSyllabusTag, SyllabusError } from './syllabus.ts';
 import { EditorialError, getEditorialAnalysis, getEditorialCatalog, getEditorialDiagramKey } from "./editorials.ts";
+import { getSubjectPage, getSubjectProgress, setSubjectTopicProgress, SubjectPageError } from './subjects.ts';
+import { getMainsFeedback, isAnswerId, listMainsAnswers, mainsFeedbackEnabled, MainsError, publicMainsQuestion, submitMainsAnswer } from './mains.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const publicDir = join(import.meta.dirname, "public");
@@ -71,6 +74,10 @@ const pages: Record<string, string> = {
   "/faculty": "faculty.html",
   "/records": "records.html",
   "/answer-writing": "answer-writing.html",
+  "/mains": "mains.html",
+  "/mains/": "mains.html",
+  "/mains/my-answers": "mains-answers.html",
+  "/mains/my-answers/": "mains-answers.html",
   "/break": "break.html",
 };
 
@@ -230,6 +237,67 @@ const server = createServer(async (req, res) => {
       return;
     }
 
+    const publicSubject = url.pathname.match(/^\/api\/subjects\/([a-z][a-z0-9-]*)$/);
+    if(req.method==='GET'&&publicSubject) {
+      try { send(res,200,await getSubjectPage(publicSubject[1])); }
+      catch(error) { if(error instanceof SubjectPageError)send(res,error.status,{error:error.message});else throw error; }
+      return;
+    }
+
+    const subjectProgress = url.pathname.match(/^\/api\/subjects\/([a-z][a-z0-9-]*)\/progress$/);
+    if(subjectProgress&&(req.method==='GET'||req.method==='PUT')) {
+      const account=await requireAccount(req,res);
+      if(!account)return;
+      try {
+        if(req.method==='GET')send(res,200,await getSubjectProgress(account.id,subjectProgress[1]));
+        else {
+          const body=asObject(await readJson(req,65536));
+          send(res,200,await setSubjectTopicProgress(account.id,subjectProgress[1],body.topic_id as string,body.completed as boolean));
+        }
+      } catch(error) { if(error instanceof SubjectPageError)send(res,error.status,{error:error.message});else throw error; }
+      return;
+    }
+
+    if (url.pathname.startsWith('/api/mains/')) {
+      try {
+        const path = url.pathname;
+        const origin = req.headers.origin;
+        if (req.method === 'POST' && origin && (!URL.canParse(origin) || new URL(origin).host !== url.host)) {
+          throw new MainsError('Please submit from this website.', 403);
+        }
+        const feedback = path.match(/^\/api\/mains\/answers\/([^/]+)\/feedback$/);
+        if (req.method === 'GET' && path === '/api/mains/daily') {
+          const account = await getAccountFromRequest(req);
+          send(res, 200, { question: publicMainsQuestion(), signedIn: Boolean(account), feedbackEnabled: Boolean(account) && mainsFeedbackEnabled() });
+        } else if (req.method === 'POST' && path === '/api/mains/answers') {
+          const account = await getAccountFromRequest(req);
+          let input: Record<string, unknown>;
+          try { input = asObject(await readJson(req, 131072)); }
+          catch (error) {
+            if (error instanceof SyllabusError) throw error;
+            throw new MainsError('Invalid submission.');
+          }
+          send(res, 200, await submitMainsAnswer(account?.id, input));
+        } else if (req.method === 'GET' && path === '/api/mains/answers') {
+          const account = await requireAccount(req, res);
+          if (!account) return;
+          const offset = Number(url.searchParams.get('offset') || 0);
+          if (!Number.isSafeInteger(offset) || offset < 0) throw new MainsError('Invalid page.');
+          send(res, 200, await listMainsAnswers(account.id, offset));
+        } else if (req.method === 'POST' && feedback && isAnswerId(feedback[1])) {
+          const account = await requireAccount(req, res);
+          if (!account) return;
+          send(res, 200, await getMainsFeedback(account.id, feedback[1]));
+        } else {
+          send(res, 404, { error: 'Not found' });
+        }
+      } catch (error) {
+        if (error instanceof MainsError || error instanceof SyllabusError) send(res, error.status, { error: error.message });
+        else throw error;
+      }
+      return;
+    }
+
     if (url.pathname === '/api/planner' || url.pathname.startsWith('/api/planner/')) {
       const account = await requireAccount(req,res);
       if (!account) return;
@@ -362,14 +430,22 @@ const server = createServer(async (req, res) => {
     }
 
     const landingHeadlines = url.pathname === "/api/current-affairs/headlines";
-    if (req.method === "GET" && (landingHeadlines || url.pathname === "/api/current-affairs/archive")) {
-      if (!landingHeadlines && !(await requireAccount(req, res))) return;
+    const affairsCards = url.pathname === "/api/current-affairs/cards";
+    if (req.method === "GET" && (landingHeadlines || affairsCards || url.pathname === "/api/current-affairs/archive")) {
+      if (!landingHeadlines && !affairsCards && !(await requireAccount(req, res))) return;
       const saved = loadSavedCurrentAffairs().catch(error => {
         console.error("Could not read saved current affairs.", error);
         return [];
       });
       const archive = await getCurrentAffairsArchive(saved);
-      if (landingHeadlines) {
+      if (affairsCards) {
+        const items = archive.months.flatMap(month => month.items.map(issue => {
+          const { id, title, url, published, source } = issue;
+          return { id, title, url, published, source, ...currentAffairsCardFields(issue) };
+        }));
+        send(res, 200, { items, digestIds: archive.digest.ids },
+          "application/json; charset=utf-8", { "Cache-Control": "public, max-age=300, stale-while-revalidate=600" });
+      } else if (landingHeadlines) {
         const byId = new Map(archive.months.flatMap(month => month.items).map(issue => [issue.id, issue]));
         const items = archive.digest.ids.map(id => {
           const { title, published } = byId.get(id)!;
@@ -691,8 +767,13 @@ const server = createServer(async (req, res) => {
 
     if (req.method === "GET") {
       const dailyAffairs = url.pathname.match(/^\/current-affairs\/(\d{4}-\d{2}-\d{2})\/?$/);
-      if (url.pathname.startsWith('/current-affairs/') && !dailyAffairs) {
+      if (url.pathname.startsWith('/current-affairs/') && url.pathname !== '/current-affairs/' && !dailyAffairs) {
         send(res, 404, { error: "Not found" });
+        return;
+      }
+      const subjectPage=url.pathname.match(/^\/subjects\/([a-z][a-z0-9-]*)\/?$/);
+      if(url.pathname.startsWith('/subjects/')&&!subjectPage) {
+        send(res,404,{error:'Not found'});
         return;
       }
       const dailyDate = dailyAffairs ? new Date(`${dailyAffairs[1]}T12:00:00Z`) : null;
@@ -700,7 +781,8 @@ const server = createServer(async (req, res) => {
         send(res, 404, { error: "Not found" });
         return;
       }
-      const page = dailyAffairs ? "current-affairs.html" : pages[url.pathname];
+      const page = dailyAffairs || url.pathname === '/current-affairs/' ? "current-affairs.html" :
+        subjectPage ? "subject.html" : pages[url.pathname];
       const filePath = page
         ? join(publicDir, page)
         : join(publicDir, url.pathname);

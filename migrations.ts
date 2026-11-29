@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { sql } from './db.ts';
 
 export async function runMigrations() {
-  const migrations=['001_syllabus_tree.sql','002_syllabus_progress.sql'];
+  const migrations=['001_syllabus_tree.sql','002_syllabus_progress.sql','003_subject_topic_progress.sql','004_mains_answers.sql'];
   await sql`CREATE TABLE IF NOT EXISTS schema_migrations(version TEXT PRIMARY KEY,applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
   for(const version of migrations) {
     const text=await readFile(new URL('./migrations/'+version,import.meta.url),'utf8');

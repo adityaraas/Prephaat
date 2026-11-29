@@ -1,0 +1,148 @@
+{
+  "modern": {
+    "title": "Modern India",
+    "timeline": [
+      ["1757", "Event", "Battle of Plassey", "The East India Company gained decisive influence over Bengal’s nawabship."],
+      ["1764–65", "Event", "Battle of Buxar and Diwani grant", "The Company gained revenue-collection rights in Bengal, Bihar and Orissa in 1765."],
+      ["1773", "Act", "Regulating Act", "Introduced parliamentary oversight and created the Governor-General of Bengal with a council."],
+      ["1784", "Act", "Pitt’s India Act", "A Board of Control supervised political affairs while the Company retained its commercial administration."],
+      ["1793", "Event", "Permanent Settlement", "Fixed the Company’s land-revenue demand on zamindars in Bengal, with risks passed down to cultivators."],
+      ["1806", "Revolt", "Vellore Mutiny", "Sepoys rebelled against military regulations. The uprising was suppressed and the contested dress regulations were withdrawn."],
+      ["1813", "Act", "Charter Act", "Ended most Company trade monopolies while retaining its privileges in tea and trade with China."],
+      ["1833", "Act", "Charter Act", "Ended the Company’s commercial functions and made the Governor-General of Bengal the Governor-General of India."],
+      ["1853", "Act", "Charter Act", "Expanded the Governor-General’s legislative council and paved the way for competitive civil-service recruitment."],
+      ["1855–56", "Revolt", "Santhal Hul", "The rebellion against exploitative intermediaries and colonial authority was suppressed. The Santhal Parganas were placed under a separate administrative arrangement."],
+      ["1857–58", "Revolt", "Revolt of 1857", "A military uprising spread into civilian rebellion in several regions. British forces regained control and Company rule ended in 1858."],
+      ["1858", "Act", "Government of India Act", "Transferred the Company’s territories and governing responsibilities to the British Crown."],
+      ["1859–60", "Revolt", "Indigo Revolt", "Bengal ryots refused coerced indigo cultivation. The Indigo Commission investigated planters’ practices, and indigo cultivation declined in Bengal."],
+      ["1861", "Act", "Indian Councils Act", "Brought nominated Indians into the legislative process and restored some legislative powers to Bombay and Madras."],
+      ["1875", "Revolt", "Deccan Riots", "Peasants attacked moneylenders’ records. An inquiry preceded the Deccan Agriculturists’ Relief Act of 1879."],
+      ["1878", "Act", "Vernacular Press Act", "Restricted Indian-language publications. It was repealed in 1882."],
+      ["1885", "Event", "Indian National Congress founded", "Created an all-India platform for political demands and coordination."],
+      ["1892", "Act", "Indian Councils Act", "Enlarged legislative councils and permitted limited discussion of budgets and questions."],
+      ["1899–1900", "Revolt", "Munda Ulgulan", "Birsa Munda’s uprising was suppressed. Later tenancy reforms restricted some transfers of tribal land."],
+      ["1905–08", "Movement", "Swadeshi and boycott", "Opposition to Bengal’s partition encouraged indigenous enterprise, national education and boycott of British goods. The partition was annulled in 1911."],
+      ["1907", "Event", "Surat Split", "Congress Moderates and Extremists split over leadership and methods. They reunited in 1916."],
+      ["1909", "Act", "Indian Councils Act", "Expanded the councils and introduced separate electorates for Muslims."],
+      ["1916", "Movement", "Home Rule Leagues", "Tilak and Annie Besant broadened agitation for self-government through public campaigning."],
+      ["1917", "Movement", "Champaran Satyagraha", "An inquiry into indigo grievances led to reform and the abolition of the tinkathia system."],
+      ["1919", "Act", "Rowlatt Act", "Extended exceptional detention powers, provoking nationwide protest."],
+      ["13 Apr 1919", "Event", "Jallianwala Bagh massacre", "Troops under Brigadier-General Dyer fired on a gathering in Amritsar. The massacre deepened opposition to colonial rule."],
+      ["1919", "Act", "Government of India Act", "Introduced provincial dyarchy, dividing subjects between elected Indian ministers and executive councillors."],
+      ["1920–22", "Movement", "Non-Cooperation and Khilafat mobilisation", "Boycott broadened participation. Gandhi called off Non-Cooperation after the Chauri Chaura incident."],
+      ["1928", "Movement", "Bardoli Satyagraha", "A campaign led by Vallabhbhai Patel won a review and reduction of increased land-revenue assessments."],
+      ["Dec 1929", "Event", "Congress adopts Purna Swaraj", "The Lahore session set complete independence as the goal and called for an Independence Day observance on 26 January 1930."],
+      ["1930–34", "Movement", "Civil Disobedience Movement", "The Salt March opened mass defiance of colonial laws. The Gandhi–Irwin Pact paused the campaign in 1931, and it later resumed before ending in 1934."],
+      ["1935", "Act", "Government of India Act", "Introduced provincial autonomy. The proposed all-India federation never came into operation."],
+      ["1942", "Movement", "Quit India Movement", "British authorities arrested Congress leaders and suppressed protests. Local and underground resistance continued in several regions."],
+      ["1946", "Revolt", "Royal Indian Navy uprising", "The ratings’ strike spread across naval establishments before surrender. It exposed discontent in the colonial armed services."],
+      ["1946", "Event", "Cabinet Mission and Constituent Assembly", "The Mission’s plan for a united constitutional settlement broke down. The Constituent Assembly first met in December."],
+      ["1947", "Act", "Indian Independence Act", "Ended British rule and provided for the Dominions of India and Pakistan from 15 August."]
+    ],
+    "chains": [
+      {"title": "Revolt of 1857 to Crown rule", "steps": ["Annexations and agrarian distress generated regional grievances.", "Military grievances and the cartridge controversy triggered sepoy rebellion.", "Rebellion spread to several towns and rural areas, with different local aims.", "British forces suppressed the uprising. The 1858 Act transferred power from Company to Crown."]},
+      {"title": "Bengal partition to Swadeshi", "steps": ["The colonial administration partitioned Bengal in 1905.", "Anti-partition organisers promoted boycott, swadeshi enterprise and national education.", "Debates over methods intensified within Congress, culminating in the 1907 Surat split.", "The 1905 partition was annulled in 1911. Swadeshi tactics continued to influence later movements."]}
+    ],
+    "people": [
+      ["Kunwar Singh", "Landholder and rebel leader", "Led resistance to Company forces in Bihar.", "Revolt of 1857"],
+      ["Dadabhai Naoroji", "Congress Moderate and economic critic", "Developed and publicised the drain-of-wealth critique.", "Poverty and Un-British Rule in India"],
+      ["Gopal Krishna Gokhale", "Moderate Congress leader and legislator", "Pressed for reform through legislative debate, public education and organised service.", "Servants of India Society"],
+      ["Bal Gangadhar Tilak", "Assertive nationalist and journalist", "Built public mobilisation for swaraj through journalism, festivals and Home Rule.", "Kesari and the Home Rule League"],
+      ["Annie Besant", "Home Rule organiser and Congress president", "Used lectures and local branches to mobilise support for self-government.", "Home Rule League, 1916"],
+      ["M. K. Gandhi", "Satyagraha organiser", "Connected local grievances with nonviolent mass action.", "Champaran Satyagraha and Salt March"],
+      ["B. R. Ambedkar", "Anti-caste leader and constitutionalist", "Negotiated political safeguards for the Depressed Classes and later chaired the Drafting Committee.", "Poona Pact and Constituent Assembly"],
+      ["Vallabhbhai Patel", "Congress organiser", "Led a disciplined campaign against revised land-revenue assessments.", "Bardoli Satyagraha"],
+      ["Subhas Chandra Bose", "Nationalist and INA leader", "Led the Indian National Army and formed the Provisional Government of Azad Hind.", "Azad Hind, 1943"]
+    ],
+    "comparison": {
+      "title": "Moderates vs Extremists",
+      "columns": ["Dimension", "Moderates", "Extremists"],
+      "rows": [
+        ["Political aims", "Expanded representation, fiscal reform and a growing voice in government.", "Made swaraj and self-reliance more explicit priorities."],
+        ["Methods", "Petitions, resolutions, public meetings and legislative advocacy.", "Boycott, swadeshi, national education and passive resistance."],
+        ["Organisation", "Worked through Congress, associations and public debate.", "Extended public mobilisation through newspapers, festivals and local networks."],
+        ["Leaders", "Dadabhai Naoroji, Gopal Krishna Gokhale and Pherozeshah Mehta.", "Bal Gangadhar Tilak, Bipin Chandra Pal and Lala Lajpat Rai."],
+        ["Shared ground", "Criticised colonial economic policy and built political awareness.", "Drew on the earlier economic critique and sought stronger pressure on colonial rule."]
+      ]
+    },
+    "sources": [
+      ["NCERT · From Trade to Territory", "https://www.ncert.nic.in/textbook/pdf/hess202.pdf"],
+      ["IGNOU · Indian nationalism and independence", "https://egyankosh.ac.in/handle/123456789/89540"],
+      ["UK Parliament · India under the Raj", "https://www.parliament.uk/about/living-heritage/evolutionofparliament/legislativescrutiny/parliament-and-empire/parliament-and-the-american-colonies-before-1765/government-of-the-raj-1858-1914/"],
+      ["UK Parliament · The Raj and independence", "https://www.parliament.uk/about/living-heritage/evolutionofparliament/legislativescrutiny/parliament-and-empire/parliament-and-the-american-colonies-before-1765/the-raj-and-independence-1914-47/"]
+    ]
+  },
+  "ancient": {
+    "title": "Ancient India",
+    "timeline": [
+      ["c. 2600–1900 BCE", "Event", "Mature Harappan period", "Urban settlements linked by craft production, trade and standardised weights flourished across the region."],
+      ["c. 6th century BCE", "Event", "Age of the mahajanapadas", "Large territorial states and republics emerged amid renewed urban growth in northern India."],
+      ["c. 321 BCE", "Event", "Chandragupta Maurya founds the Mauryan Empire", "Power consolidated around Magadha and Pataliputra."],
+      ["c. 261 BCE", "Event", "Kalinga War", "Ashoka’s Major Rock Edict XIII recorded remorse over the suffering caused by conquest and promoted dhamma."],
+      ["c. 185 BCE", "Event", "End of Mauryan rule", "The last Mauryan ruler was overthrown and the Shunga dynasty emerged in the Gangetic heartland."],
+      ["c. 320 CE", "Event", "Gupta imperial expansion begins", "Chandragupta I strengthened the dynasty, and Samudragupta later expanded its reach."],
+      ["c. 4th century CE", "Event", "Samudragupta’s campaigns", "The Prayaga inscription records different arrangements with conquered and tributary rulers."],
+      ["c. 5th–6th centuries CE", "Event", "Weakening of Gupta power", "Military pressure and growing regional powers reduced imperial control."]
+    ],
+    "chains": [
+      {"title": "Kalinga and Ashoka’s dhamma", "steps": ["The Mauryan state conquered Kalinga.", "Ashoka’s edict links the suffering of conquest to his remorse.", "The inscriptions promoted dhamma and described its administration through designated officials."]}
+    ],
+    "people": [
+      ["Chandragupta Maurya", "Founder of Mauryan rule", "Consolidated power in Magadha and expanded the empire.", "Foundation of the Mauryan Empire"],
+      ["Ashoka", "Mauryan emperor", "Communicated policies and ethical principles through inscriptions.", "Major Rock Edict XIII"],
+      ["Samudragupta", "Gupta emperor", "Expanded imperial influence using conquest, tribute and negotiated subordination.", "Prayaga Prashasti"],
+      ["Harisena", "Gupta court poet and official", "Composed an inscription describing Samudragupta’s campaigns.", "Prayaga Prashasti"]
+    ],
+    "comparison": {
+      "title": "Mauryan vs Gupta administration",
+      "columns": ["Dimension", "Mauryan", "Gupta"],
+      "rows": [
+        ["Imperial centre", "Pataliputra coordinated a large empire through officials and regional centres.", "The king and court ruled core areas directly and maintained tributary relations beyond them."],
+        ["Provincial organisation", "Major provincial centres could be governed by royal representatives.", "Inscriptions name provinces (bhuktis) and districts (vishayas), with appointed officials."],
+        ["Local administration", "Officials exercised oversight, and administrative reach varied across regions.", "District records show participation by local officials and urban or commercial groups in some areas."],
+        ["Land and revenue", "Agrarian revenue supported the state, with exemptions attested in Ashokan inscriptions.", "Land-grant charters record transfers of revenue privileges or rights in particular places."],
+        ["Evidence", "Ashokan edicts, archaeology and Greek accounts, alongside the layered Arthashastra tradition.", "Inscriptions, copper-plate grants and coins, with regional variation in the surviving record."]
+      ]
+    },
+    "sources": [
+      ["IGNOU · Ancient administrative systems", "https://egyankosh.ac.in/bitstream/123456789/70371/1/Unit-1.pdf"],
+      ["IGNOU · Gupta economy, society and polity", "https://egyankosh.ac.in/handle/123456789/20161"]
+    ]
+  },
+  "medieval": {
+    "title": "Medieval India",
+    "timeline": [
+      ["1206", "Event", "Qutb al-Din Aibak establishes rule at Delhi", "The Mamluk dynasty began the Delhi Sultanate."],
+      ["1296–1316", "Event", "Reign of Alauddin Khalji", "Military expansion increased the Sultanate’s reach, while revenue and market controls supported a large standing army."],
+      ["1320", "Event", "Tughlaq dynasty begins", "Ghiyas al-Din Tughlaq founded the dynasty after taking control of Delhi."],
+      ["1526", "Event", "First Battle of Panipat", "Babur defeated Ibrahim Lodi, ending Lodi rule and laying the foundations of the Mughal Empire."],
+      ["1540", "Event", "Sher Shah defeats Humayun at Kannauj", "The Sur dynasty displaced Mughal rule in northern India until Humayun’s return in 1555."],
+      ["1556–1605", "Event", "Reign of Akbar", "Imperial expansion, alliances and a ranked service system helped consolidate Mughal rule."],
+      ["1707", "Event", "Death of Aurangzeb", "A succession struggle followed, and Mughal central authority weakened over the following decades."]
+    ],
+    "chains": [
+      {"title": "Mughal expansion and revenue assignments", "steps": ["An expanding empire needed officers for military and civil service.", "The imperial court assigned ranks and obligations through the mansabdari system.", "Revenue assignments funded the service of many ranked officers.", "Periodic transfers helped the court retain oversight of assignments."]}
+    ],
+    "people": [
+      ["Alauddin Khalji", "Delhi Sultan", "Expanded the Sultanate and regulated markets to support military costs.", "Khalji market regulations"],
+      ["Sher Shah Suri", "Sur ruler", "Strengthened revenue administration and transport links.", "Sur administration"],
+      ["Akbar", "Mughal emperor", "Consolidated the empire through alliances, military expansion and administrative reforms.", "Mansabdari system"],
+      ["Abu’l Fazl", "Mughal court historian", "Recorded imperial institutions, revenue and society under Akbar.", "Akbarnama and Ain-i Akbari"]
+    ],
+    "comparison": {
+      "title": "Delhi Sultanate iqta vs Mughal jagir",
+      "columns": ["Dimension", "Sultanate iqta", "Mughal jagir"],
+      "rows": [
+        ["Assignment", "Allocated revenue rights and could carry territorial administrative duties.", "Typically assigned revenue to support an officer’s salary and obligations."],
+        ["Officer", "A muqti or iqtadar maintained troops and administered the assignment under varying levels of central control.", "A jagirdar drew assigned revenue. A mansab specified rank and service obligations separately."],
+        ["Central control", "Sultans could transfer officials and check accounts, with enforcement varying across reigns.", "Periodic transfers helped prevent officers from building permanent control over most assigned areas."],
+        ["Shared principle", "Revenue assignments helped sustain state service.", "Revenue assignments helped sustain state service."]
+      ]
+    },
+    "sources": [
+      ["NCERT · The Delhi Sultans", "https://ncert.nic.in/textbook/pdf/gess103.pdf"],
+      ["NCERT · Peasants, Zamindars and the State", "https://www.ncert.nic.in/textbook/pdf/lehs204.pdf"],
+      ["NCERT · From Trade to Territory", "https://www.ncert.nic.in/textbook/pdf/hess202.pdf"]
+    ]
+  }
+}

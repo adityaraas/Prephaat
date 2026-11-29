@@ -1,11 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {dailyDigest,indiaDate,mergeCurrentArchive,syllabusFor,type StudyArchive,type StudyIssue} from '../current-affairs-study.ts';
+import {currentAffairsCardFields,dailyDigest,indiaDate,mergeCurrentArchive,syllabusFor,type StudyArchive,type StudyIssue} from '../current-affairs-study.ts';
 import {getCurrentAffairsArchive} from '../current-affairs.ts';
 
 const item=(overrides:Partial<StudyIssue>={}):StudyIssue=>({id:'a',title:'Inflation statistics released',published:'2026-10-27',url:'https://www.pib.gov.in/PressReleasePage.aspx?PRID=123&lang=1',source:'PIB',topics:['Economy'],whyInNews:'Reported development',summary:['Source-checked summary'],syllabus:syllabusFor('CPI inflation'),...overrides});
 const archive=(items:StudyIssue[]=[]):StudyArchive=>({generatedAt:'2026-10-04T00:00:00Z',range:{start:'2025-04-04',end:'2026-10-04'},selection:'Study issues',months:[{id:'2026-10',partial:true,items}]});
+
+test('legacy stories get card fields and explicit editorial fields take precedence', () => {
+  const legacy = item({ topics: [], summary: [], whyInNews: '' });
+  const defaults = currentAffairsCardFields(legacy);
+  assert.equal(defaults.gsPaper, 'GS3');
+  assert.equal(defaults.subject, 'economy');
+  assert.equal(defaults.cardSummary, legacy.title);
+  assert.equal(defaults.whyMatters, 'Examine the economic mechanism, measurement concepts and distributional effects.');
+  assert(defaults.keywords.length >= 2 && defaults.keywords.length <= 3);
+  const essay = item({
+    gsPaper: 'Essay', subject: 'Economy', syllabus: [], keywords: ['CPI', 'Inflation'],
+    cardSummary: 'An editorial summary.', whyMatters: 'Use it to illustrate the effects of inflation.',
+  });
+  const fields = currentAffairsCardFields(essay);
+  assert.equal(fields.gsPaper, 'Essay');
+  assert.equal(fields.cardSummary, essay.cardSummary);
+  assert.equal(fields.whyMatters, essay.whyMatters);
+  assert.deepEqual(fields.keywords.slice(0, 2), essay.keywords);
+  assert.equal(mergeCurrentArchive(archive([essay]), [], '2026-10-28').months[0].items.length, 1);
+});
 
 test('today uses India time around midnight, not the server timezone',()=>{
   assert.equal(indiaDate(new Date('2026-10-27T20:00:00Z')),'2026-10-28');
@@ -55,6 +75,17 @@ test('the published archive has official additions and explicit current coverage
   assert(added.length>=15);assert(data.range.end>='2026-10-28');
   assert(added.every((entry:any)=>entry.summary.length===10&&entry.syllabus.length));
   assert(added.some((entry:any)=>entry.syllabus.some((link:any)=>link.paper==='GS I')));
+});
+
+test('every bundled story can be rendered as a card, including older syllabus entries without a subject', () => {
+  for (const file of ['current-affairs-latest.json', 'monthly-current-affairs.json']) {
+    const snapshot = JSON.parse(readFileSync(new URL('../public/data/' + file, import.meta.url), 'utf8')) as StudyArchive;
+    for (const issue of snapshot.months.flatMap(month => month.items)) {
+      const fields = currentAffairsCardFields(issue);
+      assert(fields.subject && fields.cardSummary && fields.whyMatters, issue.title);
+      assert(fields.keywords.length >= 2 && fields.keywords.length <= 3, issue.title);
+    }
+  }
 });
 
 test('live PIB and RBI releases reach the current edition with original publication dates',async t=>{

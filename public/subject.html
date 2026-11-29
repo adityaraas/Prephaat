@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Follow the UPSC syllabus, linked notes and topic-wise previous questions.">
+  <title>UPSC Subject Syllabus | Crack IAS</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/subject-page.css?v=20261129-checklist">
+  <script src="/subject-page.js?v=20261129-checklist" defer></script>
+  <link rel="stylesheet" href="/history-revision.css">
+  <script src="/history-revision.js" defer></script>
+</head>
+<body class="subject-page">
+  <header class="subject-header"><a class="subject-brand" href="/">← Crack IAS</a><a href="/login">Sign in</a></header>
+  <main class="subject-main">
+    <p class="subject-kicker">UPSC · CIVIL SERVICES EXAMINATION</p>
+    <h1 id="subject-title">Loading subject…</h1>
+    <p id="subject-intro" class="subject-intro">Official syllabus topics, study links and practice.</p>
+    <p data-history-jump hidden><a href="#history-revision">Jump to History revision</a></p>
+    <aside id="progress-banner" class="progress-banner" hidden><a href="/login">Sign in</a> or <a href="/signup">create an account</a> to save your progress and open notes and practice.</aside>
+    <section id="subject-progress" class="subject-progress" aria-labelledby="progress-heading">
+      <div class="subject-progress-heading"><div><h2 id="progress-heading">Your syllabus progress</h2><p id="progress-count" role="status">Loading progress…</p></div><strong id="progress-percent">0%</strong></div>
+      <progress id="subject-progress-bar" value="0" max="100" aria-label="Subject syllabus topics completed"></progress>
+      <p id="progress-status" role="status"></p>
+    </section>
+    <div id="subject-stages" class="subject-stages" aria-live="polite"><p class="subject-loading">Loading syllabus topics…</p></div>
+    <p id="subject-source" class="subject-source"></p>
+    <section id="history-revision" class="history-revision" data-history-revision aria-labelledby="history-revision-title" hidden>
+      <h2 id="history-revision-title">History revision</h2>
+      <div data-revision-content></div>
+    </section>
+  </main>
+</body>
+</html>

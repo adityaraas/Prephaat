@@ -1,21 +1,144 @@
 (() => {
-  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const colors={GS1:'gs1',GS2:'gs2',GS3:'gs3',GS4:'gs4',Prelims:'prelims',Essay:'essay'};
-  const dateLabel=date=>new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}).format(new Date(date+'T12:00:00Z'));
-  const paperOf=item=>{const raw=item.gsPaper||item.syllabus?.[0]?.paper||'';const match=raw.match(/GS\s*([IVX]+)/i);if(match){const n={I:1,II:2,III:3,IV:4}[match[1].toUpperCase()];return n?`GS${n}`:'Prelims';}return ['GS1','GS2','GS3','GS4','Prelims','Essay'].includes(raw)?raw:'Prelims';};
-  const subjectOf=item=>item.subject||item.syllabus?.[0]?.subject||item.topics?.[0]||'General Studies';
-  const keywordsOf=item=>(Array.isArray(item.keywords)&&item.keywords.length?item.keywords:item.topics?.length?item.topics:item.summary||[]).slice(0,3).map(value=>String(value).slice(0,75));
-  const whyOf=item=>{const value=String(item.whyMatters||item.syllabus?.[0]?.relevance||item.whyInNews||`Connect this development with ${subjectOf(item)} and its implications for public policy.`).trim();return value.split(/(?<=[.!?])\s+/)[0];};
-  const summaryOf=item=>Array.isArray(item.summary)?item.summary.join(' '):String(item.summary||item.whyInNews||'');
-  const routeDate=location.pathname.match(/^\/current-affairs\/(\d{4}-\d{2}-\d{2})\/?$/)?.[1]||'';
-  const list=document.getElementById('ca-list'),count=document.getElementById('ca-count'),title=document.getElementById('ca-page-title');
-  const filters={paper:document.getElementById('filter-paper'),subject:document.getElementById('filter-subject'),from:document.getElementById('filter-from'),to:document.getElementById('filter-to'),query:document.getElementById('filter-query')};
-  let issues=[];
-  function renderCard(item){const paper=paperOf(item),summary=summaryOf(item),facts=keywordsOf(item),dateRoute=`/current-affairs/${item.published}`;return `<article class="ca-page-card" id="${escape(item.id)}"><div class="ca-page-card-meta"><time datetime="${escape(item.published)}">${dateLabel(item.published)}</time><span>${escape(item.source||'Current affairs desk')}</span><span class="ca-paper-chip ${colors[paper]||'prelims'}">${paper}</span></div><h2><a href="${dateRoute}#${encodeURIComponent(item.id)}">${escape(item.title)}</a></h2><p class="ca-page-summary">${escape(summary)}</p><p class="ca-page-why"><strong>Why it matters for UPSC:</strong> ${escape(whyOf(item))}</p><ul class="ca-page-keywords">${facts.map(fact=>`<li>${escape(fact)}</li>`).join('')}</ul><div class="ca-page-actions"><a href="${escape(item.url)}" target="_blank" rel="noopener noreferrer">Read source ↗</a><button type="button" data-save="${escape(item.id)}">Add to revision list</button></div><p class="ca-save-status" role="status" aria-live="polite"></p></article>`;}
-  function applyFilters(){const q=filters.query.value.trim().toLowerCase();const selected=issues.filter(item=>(!routeDate||item.published===routeDate)&&(!filters.paper.value||paperOf(item)===filters.paper.value)&&(!filters.subject.value||subjectOf(item)===filters.subject.value)&&(!filters.from.value||item.published>=filters.from.value)&&(!filters.to.value||item.published<=filters.to.value)&&(!q||[item.title,summaryOf(item),item.source,subjectOf(item),whyOf(item),...keywordsOf(item)].join(' ').toLowerCase().includes(q)));count.textContent=`${selected.length} ${selected.length===1?'story':'stories'}`;list.innerHTML=selected.length?selected.map(renderCard).join(''):'<p class="ca-page-empty">No stories match these filters. Try a wider date range or a different search.</p>';if(location.hash){const id=decodeURIComponent(location.hash.slice(1));document.getElementById(id)?.scrollIntoView({block:'start'});}}
-  async function save(button){const card=button.closest('.ca-page-card'),status=card.querySelector('.ca-save-status');try{const session=await fetch('/api/me');if(!session.ok){document.getElementById('ca-auth-prompt').hidden=false;status.textContent='Sign in or create an account to save this story.';return;}const {account}=await session.json(),key=`prephaat-preparation-${String(account.id).replace(/[^a-zA-Z0-9_-]/g,'')}-v1`;let state={};try{state=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch{}state.revision=Array.isArray(state.revision)?state.revision:[];const id='news:'+button.dataset.save;if(state.revision.some(item=>item.id===id)){status.textContent='Already in your revision list.';return;}const item=issues.find(value=>value.id===button.dataset.save);state.revision.push({id,title:item.title,url:`/current-affairs/${item.published}#${encodeURIComponent(item.id)}`,due:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date()),round:0});localStorage.setItem(key,JSON.stringify(state));status.textContent='Added to your revision list.';}catch{status.textContent='Unable to save on this device. Please try again.';}}
-  list.addEventListener('click',event=>{const button=event.target.closest('[data-save]');if(button)save(button);});
-  Object.values(filters).forEach(input=>input.addEventListener(input.type==='search'?'input':'change',applyFilters));
-  async function start(){try{const requests=await Promise.all(['/data/current-affairs-latest.json','/data/monthly-current-affairs.json'].map(path=>fetch(path,{cache:'no-cache'}).then(response=>response.ok?response.json():null).catch(()=>null)));const seen=new Set();issues=requests.flatMap(archive=>archive?.months?.flatMap(month=>month.items)||[]).filter(item=>item&&item.id&&!seen.has(item.id)&&seen.add(item.id)).map(item=>({...item,gsPaper:paperOf(item),subject:subjectOf(item),whyMatters:whyOf(item),keywords:keywordsOf(item)})).sort((a,b)=>b.published.localeCompare(a.published)||a.title.localeCompare(b.title));const subjects=[...new Set(issues.map(subjectOf))].sort();subjects.forEach(value=>filters.subject.add(new Option(value,value)));if(routeDate){title.textContent=`Current affairs · ${dateLabel(routeDate)}`;filters.from.value=routeDate;filters.to.value=routeDate;document.title=`Current Affairs · ${dateLabel(routeDate)} | Crack IAS`;}applyFilters();}catch{list.innerHTML='<p class="ca-page-empty">Current affairs could not be loaded. Please try again later.</p>';}}
+  const root = document.querySelector('[data-affairs]');
+  if (!root) return;
+
+  const preview = root.dataset.affairs === 'preview';
+  const routeDate = location.pathname.match(/^\/current-affairs\/(\d{4}-\d{2}-\d{2})\/?$/)?.[1];
+  const title = root.querySelector('[data-affairs-title]');
+  const list = root.querySelector('[data-affairs-list]');
+  const count = root.querySelector('[data-affairs-count]');
+  const more = root.querySelector('[data-affairs-more]');
+  const controls = root.querySelector('[data-affairs-filters]');
+  const { paper, subject, from, to, query } = controls.elements;
+  const dateFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' });
+  const dateLabel = date => dateFormat.format(new Date(date + 'T12:00:00Z'));
+  const papers = new Set(['GS1', 'GS2', 'GS3', 'GS4', 'Prelims', 'Essay']);
+  const subjects = { ir: 'International relations', science: 'Science and technology' };
+  const subjectLabel = value => subjects[value] || value.charAt(0).toUpperCase() + value.slice(1);
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+  const storyPath = item => '/current-affairs/' + item.published + '#' + encodeURIComponent(item.id);
+  const pageSize = preview ? 3 : 24;
+  let visible = pageSize;
+  let issues = [];
+  let digest = [];
+
+  function renderCard(item) {
+    const paperName = papers.has(item.gsPaper) ? item.gsPaper : 'Prelims';
+    const heading = preview ? 'h3' : 'h2';
+    return `<article class="ca-page-card" id="${escape(item.id)}">
+      <div class="ca-page-card-meta">
+        <time datetime="${escape(item.published)}"><a href="/current-affairs/${escape(item.published)}">${dateLabel(item.published)}</a></time>
+        <span>${escape(item.source)}</span>
+        <span class="ca-paper-chip ${paperName.toLowerCase()}">${paperName}</span>
+      </div>
+      <${heading}>${preview ? `<a href="${escape(storyPath(item))}">${escape(item.title)}</a>` : escape(item.title)}</${heading}>
+      <p class="ca-page-summary">${escape(item.cardSummary)}</p>
+      <p class="ca-page-why"><strong>Why it matters for UPSC:</strong> ${escape(item.whyMatters)}</p>
+      <ul class="ca-page-keywords" aria-label="Revision keywords">${item.keywords.map(fact => `<li>${escape(fact)}</li>`).join('')}</ul>
+      <div class="ca-page-actions">
+        <a href="${escape(item.url)}" target="_blank" rel="noopener noreferrer">Read source</a>
+        <button type="button" data-save="${escape(item.id)}">Add to revision list</button>
+      </div>
+      <p class="ca-save-status" role="status"></p>
+    </article>`;
+  }
+
+  function render(append = false) {
+    const search = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const filtered = paper.value || subject.value || from.value || to.value || search.length;
+    const match = (preview && !filtered && digest.length ? digest : issues).filter(item => {
+      if (paper.value && item.gsPaper !== paper.value) return false;
+      if (subject.value && item.subject !== subject.value) return false;
+      if (from.value && item.published < from.value) return false;
+      if (to.value && item.published > to.value) return false;
+      const text = [item.title, item.cardSummary, item.source, subjectLabel(item.subject),
+        item.gsPaper, item.whyMatters, ...item.keywords].join(' ').toLowerCase();
+      return search.every(word => text.includes(word));
+    });
+    count.textContent = match.length ? `Showing ${Math.min(visible, match.length)} of ${match.length} stories` : '';
+    more.hidden = match.length <= visible;
+    if (append) {
+      list.insertAdjacentHTML('beforeend', match.slice(visible - pageSize, visible).map(renderCard).join(''));
+      return;
+    }
+    const empty = from.value && to.value && from.value > to.value
+      ? 'Choose an end date on or after the start date.'
+      : routeDate && !issues.length ? 'There are no stories for this date.' : 'No stories match these filters.';
+    list.innerHTML = match.length ? match.slice(0, visible).map(renderCard).join('')
+      : `<p class="ca-page-empty">${empty}</p>`;
+  }
+
+  list.addEventListener('click', async event => {
+    const button = event.target.closest('[data-save]');
+    if (!button || button.disabled) return;
+    const item = issues.find(story => story.id === button.dataset.save);
+    const status = button.closest('article').querySelector('.ca-save-status');
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/me', { cache: 'no-store' });
+      if (response.status === 401) {
+        status.innerHTML = '<a href="/signup">Create an account</a> or <a href="/login">sign in</a> to save this story.';
+        return;
+      }
+      if (!response.ok) throw new Error('Session unavailable');
+      const { account } = await response.json();
+      const key = 'prephaat-preparation-' + String(account.id).replace(/[^a-zA-Z0-9_-]/g, '') + '-v1';
+      const state = JSON.parse(localStorage.getItem(key) || '{}') || {};
+      const revision = Array.isArray(state.revision) ? state.revision : [];
+      const id = 'news:' + item.id;
+      const existing = revision.find(entry => entry?.id === id ||
+        (entry?.id?.startsWith('brief-') && entry.title === item.title && entry.url === '/current-affairs/' + item.published));
+      if (existing) {
+        existing.id = id;
+        existing.url = storyPath(item);
+      } else {
+        const due = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+        revision.push({ id, title: item.title, url: storyPath(item), due, round: 0 });
+      }
+      localStorage.setItem(key, JSON.stringify({ ...state, revision }));
+      status.textContent = existing ? 'Already in your revision list.' : 'Added to your revision list.';
+    } catch {
+      status.textContent = 'Unable to save this story. Please try again.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  controls.addEventListener('submit', event => event.preventDefault());
+  controls.addEventListener('input', () => { visible = pageSize; render(); });
+  more.addEventListener('click', () => { visible += pageSize; render(true); });
+
+  async function start() {
+    if (routeDate) {
+      title.textContent = 'Current affairs · ' + dateLabel(routeDate);
+      document.title = title.textContent + ' | Crack IAS';
+      root.querySelector('[data-affairs-back]').hidden = false;
+      from.value = to.value = routeDate;
+    }
+    try {
+      const response = await fetch('/api/current-affairs/cards');
+      if (!response.ok) throw new Error('Current affairs unavailable');
+      const data = await response.json();
+      issues = routeDate ? data.items.filter(item => item.published === routeDate) : data.items;
+      if (preview) {
+        const itemsById = new Map(issues.map(item => [item.id, item]));
+        digest = data.digestIds.map(id => itemsById.get(id)).filter(Boolean);
+      }
+      const values = [...new Set(issues.map(item => item.subject))];
+      values.sort((a, b) => subjectLabel(a).localeCompare(subjectLabel(b)));
+      values.forEach(value => subject.add(new Option(subjectLabel(value), value)));
+      controls.querySelector('fieldset').disabled = false;
+      let target = '';
+      try { target = decodeURIComponent(location.hash.slice(1)); } catch {}
+      const index = issues.findIndex(item => item.id === target);
+      if (index >= 0 && !preview) visible = Math.max(pageSize, index + 1);
+      render();
+      if (target) document.getElementById(target)?.scrollIntoView({ block: 'start' });
+    } catch {
+      list.innerHTML = '<p class="ca-page-empty">Current affairs could not load. Reload the page to try again.</p>';
+    }
+  }
+
   start();
 })();

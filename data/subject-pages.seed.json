@@ -1,0 +1,649 @@
+{
+  "version": 1,
+  "exam": "upsc",
+  "source": "upsc-2026",
+  "subjects": [
+    {
+      "slug": "history",
+      "title": "History",
+      "notesUrl": "/home#history",
+      "practiceSubject": "history",
+      "prelimsRoots": [
+        "upsc.prelims.gs1.history"
+      ],
+      "mainsRoots": [
+        "upsc.mains.gs1.history",
+        "upsc.mains.gs1.art-and-culture"
+      ],
+      "pyqTopics": {
+        "upsc.prelims.gs1.history.indian-history.history-of-india": [
+          "History",
+          "History & Culture",
+          "Ancient"
+        ],
+        "upsc.prelims.gs1.history.national-movement.indian-freedom-movement": [
+          "History",
+          "History & Culture",
+          "Modern"
+        ],
+        "upsc.mains.gs1.history.modern-india.events-since-the-mid-eighteenth-century": [
+          "Modern"
+        ],
+        "upsc.mains.gs1.history.modern-india.important-personalities-and-issues": [
+          "Modern"
+        ],
+        "upsc.mains.gs1.history.freedom-struggle.stages-of-the-struggle": [
+          "Modern"
+        ],
+        "upsc.mains.gs1.history.freedom-struggle.contributors-from-different-regions": [
+          "Modern"
+        ],
+        "upsc.mains.gs1.history.independent-india.consolidation": [
+          "Modern"
+        ],
+        "upsc.mains.gs1.history.independent-india.reorganisation": [
+          "Modern"
+        ],
+        "upsc.mains.gs1.history.world-history.industrial-revolution": [
+          "World"
+        ],
+        "upsc.mains.gs1.history.world-history.world-wars": [
+          "World"
+        ],
+        "upsc.mains.gs1.history.world-history.national-boundaries": [
+          "World"
+        ],
+        "upsc.mains.gs1.history.world-history.colonisation-and-decolonisation": [
+          "World"
+        ],
+        "upsc.mains.gs1.history.world-history.communism-capitalism-and-socialism": [
+          "World"
+        ],
+        "upsc.mains.gs1.art-and-culture.indian-cultural-heritage.art-forms": [
+          "Culture"
+        ],
+        "upsc.mains.gs1.art-and-culture.indian-cultural-heritage.literature": [
+          "Culture"
+        ],
+        "upsc.mains.gs1.art-and-culture.indian-cultural-heritage.architecture": [
+          "Culture"
+        ]
+      },
+      "topicNotes": {
+        "history-of-india": "/home#day-1",
+        "indian-freedom-movement": "/home#day-43",
+        "events-since-the-mid-eighteenth-century": "/home#day-33",
+        "important-personalities-and-issues": "/home#day-41",
+        "stages-of-the-struggle": "/home#day-43",
+        "contributors-from-different-regions": "/home#day-54",
+        "consolidation": "/home#day-56",
+        "reorganisation": "/home#day-56",
+        "art-forms": "/home#day-9",
+        "literature": "/home#day-18",
+        "architecture": "/home#day-31"
+      }
+    },
+    {
+      "slug": "polity",
+      "title": "Polity",
+      "notesUrl": "/home#polity",
+      "practiceSubject": "polity",
+      "prelimsRoots": [
+        "upsc.prelims.gs1.polity-and-governance"
+      ],
+      "mainsRoots": [
+        "upsc.mains.gs2.polity",
+        "upsc.mains.gs2.governance"
+      ],
+      "pyqTopics": {
+        "upsc.prelims.gs1.polity-and-governance.constitution-and-government.indian-constitution": [
+          "Indian Polity",
+          "Polity"
+        ],
+        "upsc.prelims.gs1.polity-and-governance.constitution-and-government.political-system": [
+          "Indian Polity",
+          "Polity"
+        ],
+        "upsc.prelims.gs1.polity-and-governance.local-government-and-policy.panchayati-raj": [
+          "Indian Polity",
+          "Polity"
+        ],
+        "upsc.prelims.gs1.polity-and-governance.local-government-and-policy.public-policy": [
+          "Indian Polity",
+          "Polity"
+        ],
+        "upsc.prelims.gs1.polity-and-governance.local-government-and-policy.rights-issues": [
+          "Indian Polity",
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.historical-origins": [
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.evolution-and-features": [
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.amendments-and-provisions": [
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.basic-structure": [
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.comparison-with-other-constitutions": [
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.union-and-state-responsibilities": [
+          "Polity",
+          "Federalism"
+        ],
+        "upsc.mains.gs2.polity.federal-challenges": [
+          "Federalism"
+        ],
+        "upsc.mains.gs2.polity.local-devolution-of-power-and-finance": [
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.dispute-redressal": [
+          "Judiciary"
+        ],
+        "upsc.mains.gs2.polity.parliament-and-state-legislatures": [
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.legislative-privileges-and-business": [
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.executive-structure": [
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.judiciary": [
+          "Judiciary",
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.pressure-groups": [
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.representation-of-the-people-act": [
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.constitutional-appointments-and-bodies": [
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.statutory-and-regulatory-bodies": [
+          "Polity"
+        ],
+        "upsc.mains.gs2.polity.quasi-judicial-institutions": [
+          "Polity"
+        ],
+        "upsc.mains.gs2.governance.development-policy.policy-design-and-implementation": [
+          "Governance"
+        ],
+        "upsc.mains.gs2.governance.development-policy.ngos-and-self-help-groups": [
+          "Governance"
+        ],
+        "upsc.mains.gs2.governance.development-policy.associations-charities-and-donors": [
+          "Governance"
+        ],
+        "upsc.mains.gs2.governance.development-policy.institutional-stakeholders": [
+          "Governance"
+        ],
+        "upsc.mains.gs2.governance.accountability.transparency": [
+          "Governance"
+        ],
+        "upsc.mains.gs2.governance.accountability.e-governance-models-and-limitations": [
+          "Governance"
+        ],
+        "upsc.mains.gs2.governance.accountability.citizens-charters": [
+          "Governance"
+        ],
+        "upsc.mains.gs2.governance.accountability.institutional-accountability-measures": [
+          "Governance"
+        ],
+        "upsc.mains.gs2.governance.civil-services.role-in-a-democracy": [
+          "Governance"
+        ]
+      },
+      "topicNotes": {
+        "indian-constitution": "/home#polity-day-11",
+        "political-system": "/home#polity-day-2",
+        "panchayati-raj": "/home#polity-day-3",
+        "public-policy": "/home#polity-day-6",
+        "rights-issues": "/home#polity-day-29",
+        "historical-origins": "/home#polity-day-28",
+        "evolution-and-features": "/home#polity-day-37",
+        "amendments-and-provisions": "/home#polity-day-37",
+        "basic-structure": "/home#polity-day-37",
+        "local-devolution-of-power-and-finance": "/home#polity-day-36",
+        "parliament-and-state-legislatures": "/home#polity-day-32",
+        "legislative-privileges-and-business": "/home#polity-day-32",
+        "executive-structure": "/home#polity-day-31",
+        "judiciary": "/home#polity-day-33",
+        "representation-of-the-people-act": "/home#polity-day-30",
+        "federal-challenges": "/home#polity-day-22",
+        "union-and-state-responsibilities": "/home#polity-day-22",
+        "pressure-groups": "/home#polity-day-55",
+        "dispute-redressal": "/home#polity-day-33"
+      }
+    },
+    {
+      "slug": "geography",
+      "title": "Geography",
+      "notesUrl": "/home#geography",
+      "practiceSubject": "geography",
+      "prelimsRoots": [
+        "upsc.prelims.gs1.geography"
+      ],
+      "mainsRoots": [
+        "upsc.mains.gs1.geography"
+      ],
+      "pyqTopics": {
+        "upsc.prelims.gs1.geography.india-and-the-world.physical-geography": [
+          "Geography"
+        ],
+        "upsc.prelims.gs1.geography.india-and-the-world.social-geography": [
+          "Geography"
+        ],
+        "upsc.prelims.gs1.geography.india-and-the-world.economic-geography": [
+          "Geography"
+        ],
+        "upsc.mains.gs1.geography.world-physical-features": [
+          "Geography"
+        ],
+        "upsc.mains.gs1.geography.world-resource-distribution": [
+          "Geography"
+        ],
+        "upsc.mains.gs1.geography.south-asian-resources": [
+          "Geography"
+        ],
+        "upsc.mains.gs1.geography.location-of-primary-secondary-and-tertiary-industries": [
+          "Geography"
+        ],
+        "upsc.mains.gs1.geography.earthquakes": [
+          "Geography"
+        ],
+        "upsc.mains.gs1.geography.tsunamis": [
+          "Geography"
+        ],
+        "upsc.mains.gs1.geography.volcanism": [
+          "Geography"
+        ],
+        "upsc.mains.gs1.geography.cyclones": [
+          "Geography"
+        ],
+        "upsc.mains.gs1.geography.water-bodies-and-ice-caps": [
+          "Geography"
+        ],
+        "upsc.mains.gs1.geography.changes-in-flora-and-fauna": [
+          "Geography"
+        ],
+        "upsc.mains.gs1.geography.effects-of-geographical-changes": [
+          "Geography"
+        ]
+      },
+      "topicNotes": {
+        "physical-geography": "/home#geography-day-7",
+        "social-geography": "/home#geography-day-44",
+        "economic-geography": "/home#geography-day-48",
+        "world-physical-features": "/home#geography-day-13",
+        "world-resource-distribution": "/home#geography-day-42",
+        "south-asian-resources": "/home#geography-day-30",
+        "location-of-primary-secondary-and-tertiary-industries": "/home#geography-day-31",
+        "earthquakes": "/home#geography-day-38",
+        "tsunamis": "/home#geography-day-38",
+        "volcanism": "/home#geography-day-13",
+        "cyclones": "/home#geography-day-16",
+        "water-bodies-and-ice-caps": "/home#geography-day-17",
+        "changes-in-flora-and-fauna": "/home#geography-day-37",
+        "effects-of-geographical-changes": "/home#geography-day-38"
+      }
+    },
+    {
+      "slug": "economy",
+      "title": "Economy",
+      "notesUrl": "/home#economy",
+      "practiceSubject": "economy",
+      "prelimsRoots": [
+        "upsc.prelims.gs1.economy-and-social-development"
+      ],
+      "mainsRoots": [
+        "upsc.mains.gs3.economy",
+        "upsc.mains.gs3.agriculture"
+      ],
+      "pyqTopics": {
+        "upsc.prelims.gs1.economy-and-social-development.development-and-inclusion.sustainable-development": [
+          "Economy",
+          "Economy & Social Development",
+          "Economic & Social Development"
+        ],
+        "upsc.prelims.gs1.economy-and-social-development.development-and-inclusion.poverty": [
+          "Economy",
+          "Economy & Social Development",
+          "Economic & Social Development"
+        ],
+        "upsc.prelims.gs1.economy-and-social-development.development-and-inclusion.inclusion": [
+          "Economy",
+          "Economy & Social Development",
+          "Economic & Social Development"
+        ],
+        "upsc.prelims.gs1.economy-and-social-development.population-and-social-policy.demographics": [
+          "Economy",
+          "Economy & Social Development",
+          "Economic & Social Development"
+        ],
+        "upsc.prelims.gs1.economy-and-social-development.population-and-social-policy.social-sector-initiatives": [
+          "Economy",
+          "Economy & Social Development",
+          "Economic & Social Development"
+        ],
+        "upsc.mains.gs3.economy.planning": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.resource-mobilisation": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.growth": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.development": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.employment": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.inclusive-growth": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.government-budgeting": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.liberalisation": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.industrial-policy": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.industrial-growth": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.investment-models": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.energy": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.ports": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.roads": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.airports": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.economy.railways": [
+          "Economy"
+        ],
+        "upsc.mains.gs3.agriculture.production-and-markets.major-crops-and-cropping-patterns": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.production-and-markets.irrigation-systems": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.production-and-markets.storage-and-transport": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.production-and-markets.agricultural-marketing": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.production-and-markets.e-technology-for-farmers": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.agricultural-support-and-food-security.direct-and-indirect-subsidies": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.agricultural-support-and-food-security.minimum-support-prices": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.agricultural-support-and-food-security.public-distribution-system": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.agricultural-support-and-food-security.buffer-stocks": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.agricultural-support-and-food-security.food-security": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.agricultural-support-and-food-security.technology-missions": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.agricultural-support-and-food-security.animal-rearing": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.food-processing.scope-and-location": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.food-processing.upstream-and-downstream-needs": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.food-processing.supply-chains": [
+          "Agriculture"
+        ],
+        "upsc.mains.gs3.agriculture.land-reforms.land-reforms-in-india": [
+          "Agriculture"
+        ]
+      },
+      "topicNotes": {
+        "sustainable-development": "/home#economy-day-58",
+        "poverty": "/home#economy-day-43",
+        "inclusion": "/home#economy-day-45",
+        "demographics": "/home#economy-day-42",
+        "social-sector-initiatives": "/home#economy-day-53",
+        "planning": "/home#economy-day-50",
+        "resource-mobilisation": "/home#economy-day-35",
+        "growth": "/home#economy-day-26",
+        "development": "/home#economy-day-45",
+        "employment": "/home#economy-day-56",
+        "inclusive-growth": "/home#economy-day-45",
+        "government-budgeting": "/home#economy-day-35",
+        "liberalisation": "/home#economy-day-51",
+        "industrial-policy": "/home#economy-day-50",
+        "industrial-growth": "/home#economy-day-46",
+        "investment-models": "/home#economy-day-57",
+        "energy": "/home#economy-day-57",
+        "ports": "/home#economy-day-57",
+        "roads": "/home#economy-day-57",
+        "airports": "/home#economy-day-57",
+        "railways": "/home#economy-day-57",
+        "food-security": "/home#economy-day-44",
+        "public-distribution-system": "/home#economy-day-44",
+        "buffer-stocks": "/home#economy-day-44",
+        "agricultural-marketing": "/home#economy-day-55",
+        "land-reforms-in-india": "/home#economy-day-50"
+      }
+    },
+    {
+      "slug": "environment",
+      "title": "Environment",
+      "notesUrl": "/home#environment",
+      "practiceSubject": "environment",
+      "prelimsRoots": [
+        "upsc.prelims.gs1.environment"
+      ],
+      "mainsRoots": [
+        "upsc.mains.gs3.environment"
+      ],
+      "pyqTopics": {
+        "upsc.prelims.gs1.environment.environmental-awareness.ecology": [
+          "Environment"
+        ],
+        "upsc.prelims.gs1.environment.environmental-awareness.biodiversity": [
+          "Environment"
+        ],
+        "upsc.prelims.gs1.environment.environmental-awareness.climate-change": [
+          "Environment"
+        ],
+        "upsc.mains.gs3.environment.environmental-management.conservation": [
+          "Environment"
+        ],
+        "upsc.mains.gs3.environment.environmental-management.pollution-and-degradation": [
+          "Environment"
+        ],
+        "upsc.mains.gs3.environment.environmental-management.environmental-impact-assessment": [
+          "Environment"
+        ]
+      },
+      "topicNotes": {
+        "ecology": "/home#environment-day-12",
+        "biodiversity": "/home#environment-day-16",
+        "climate-change": "/home#environment-day-37",
+        "conservation": "/home#environment-day-41",
+        "pollution-and-degradation": "/home#environment-day-35",
+        "environmental-impact-assessment": "/home#environment-day-48"
+      }
+    },
+    {
+      "slug": "ethics",
+      "title": "Ethics",
+      "notesUrl": "/home#ethics",
+      "practiceSubject": "ethics",
+      "prelimsRoots": [],
+      "mainsRoots": [
+        "upsc.mains.gs4.ethics"
+      ],
+      "pyqTopics": {
+        "upsc.mains.gs4.ethics.essence-determinants-and-consequences": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.dimensions-of-ethics": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.private-and-public-relationships": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.lessons-from-leaders-reformers-and-administrators": [
+          "Thinkers",
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.family-society-and-education": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.content-structure-and-function": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.thought-and-behaviour": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.moral-and-political-attitudes": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.social-influence": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.persuasion": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.integrity": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.impartiality-and-non-partisanship": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.objectivity": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.dedication-to-public-service": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.empathy-tolerance-and-compassion": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.concepts": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.administrative-and-governance-applications": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.indian-thinkers": [
+          "Thinkers"
+        ],
+        "upsc.mains.gs4.ethics.world-thinkers": [
+          "Thinkers"
+        ],
+        "upsc.mains.gs4.ethics.ethical-dilemmas-in-public-and-private-institutions": [
+          "Case",
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.laws-rules-and-conscience": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.accountability-and-ethical-governance": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.ethics-in-international-relations-and-funding": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.corporate-governance": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.concept-of-public-service": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.philosophical-basis-of-probity": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.information-sharing-and-transparency": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.right-to-information": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.codes-of-ethics-and-conduct": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.citizens-charters": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.work-culture-and-service-quality": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.use-of-public-funds": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.corruption": [
+          "Ethics"
+        ],
+        "upsc.mains.gs4.ethics.application-to-ethical-conflicts": [
+          "Case",
+          "Ethics"
+        ]
+      },
+      "topicNotes": {
+        "essence-determinants-and-consequences": "/home#ethics-day-5",
+        "dimensions-of-ethics": "/home#ethics-day-1",
+        "private-and-public-relationships": "/home#ethics-day-1",
+        "family-society-and-education": "/home#ethics-day-3",
+        "content-structure-and-function": "/home#ethics-day-12",
+        "thought-and-behaviour": "/home#ethics-day-12",
+        "moral-and-political-attitudes": "/home#ethics-day-12",
+        "social-influence": "/home#ethics-day-12",
+        "persuasion": "/home#ethics-day-12",
+        "integrity": "/home#ethics-day-21",
+        "impartiality-and-non-partisanship": "/home#ethics-day-23",
+        "objectivity": "/home#ethics-day-23",
+        "dedication-to-public-service": "/home#ethics-day-21",
+        "empathy-tolerance-and-compassion": "/home#ethics-day-10",
+        "concepts": "/home#ethics-day-15",
+        "administrative-and-governance-applications": "/home#ethics-day-15",
+        "ethical-dilemmas-in-public-and-private-institutions": "/home#ethics-day-28",
+        "laws-rules-and-conscience": "/home#ethics-day-5",
+        "accountability-and-ethical-governance": "/home#ethics-day-30",
+        "concept-of-public-service": "/home#ethics-day-21",
+        "philosophical-basis-of-probity": "/home#ethics-day-37",
+        "information-sharing-and-transparency": "/home#ethics-day-30",
+        "right-to-information": "/home#ethics-day-30",
+        "citizens-charters": "/home#ethics-day-32",
+        "work-culture-and-service-quality": "/home#ethics-day-35",
+        "use-of-public-funds": "/home#ethics-day-37",
+        "corruption": "/home#ethics-day-48",
+        "application-to-ethical-conflicts": "/home#ethics-day-57"
+      }
+    }
+  ]
+}

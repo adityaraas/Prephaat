@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Write a timed answer to the daily UPSC Mains question and compare it with a model outline.">
+  <title>Daily Mains Practice | Crack IAS</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/mains.css">
+  <script src="/mains.js" defer></script>
+</head>
+<body class="mains-page">
+  <header class="mains-header">
+    <a href="/">Crack IAS</a>
+    <nav aria-label="Mains practice"><a href="/mains/my-answers">My answers</a></nav>
+  </header>
+  <main class="mains-main" data-mains="daily">
+    <h1>Daily Mains practice</h1>
+    <p id="mains-loading" role="status">Loading today’s question…</p>
+    <aside class="mains-notice" id="mains-guest" hidden>
+      <a href="/login">Sign in</a> or <a href="/signup">create an account</a> to save your answers.
+    </aside>
+    <div class="mains-workspace" id="mains-workspace" hidden>
+      <section class="mains-panel mains-question" aria-labelledby="mains-question">
+        <p class="mains-date" id="mains-date"></p>
+        <ul class="mains-tags" id="mains-tags" aria-label="Syllabus tags"></ul>
+        <h2 id="mains-question"></h2>
+        <p class="mains-meta" id="mains-meta"></p>
+        <div class="mains-timer">
+          <span id="timer-label">Time remaining</span>
+          <span role="timer" aria-labelledby="timer-label" id="mains-timer"></span>
+          <button type="button" class="mains-secondary" id="mains-start">Start timer</button>
+        </div>
+        <p id="timer-status" class="mains-status" role="status"></p>
+      </section>
+      <form class="mains-panel mains-editor" id="mains-form">
+        <div class="mains-editor-heading">
+          <label for="mains-answer">Your answer</label>
+          <output id="mains-count" for="mains-answer" aria-live="off"></output>
+        </div>
+        <textarea id="mains-answer" required maxlength="20000" placeholder="Write your answer here…" aria-describedby="mains-count"></textarea>
+        <div class="mains-form-actions">
+          <button type="submit" id="mains-submit">Submit answer</button>
+          <p class="mains-status" id="mains-submit-status" role="status"></p>
+        </div>
+      </form>
+    </div>
+    <section class="mains-panel mains-result" id="mains-result" hidden aria-labelledby="mains-outline-heading">
+      <h2 id="mains-outline-heading" tabindex="-1">Model answer outline</h2>
+      <div id="mains-outline"></div>
+      <div id="mains-feedback" class="mains-feedback" hidden>
+        <button type="button" class="mains-secondary" id="mains-review">Request AI feedback</button>
+        <p class="mains-meta" id="mains-provider">Sends your answer to Anthropic for review.</p>
+        <p class="mains-status" id="mains-review-status" role="status"></p>
+        <div id="mains-review-result"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

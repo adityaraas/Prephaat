@@ -1,8 +1,39 @@
-export type SyllabusLink = {paper:string;topic:string;relevance:string;subject:string};
-export type StudyIssue = {id:string;title:string;url:string;published:string;source:string;topics:string[];whyInNews:string;summary:string[];syllabus:SyllabusLink[];gsPaper?:'GS1'|'GS2'|'GS3'|'GS4'|'Prelims'|'Essay';subject?:string;whyMatters?:string;keywords?:string[];kind?:string;priority?:number;syllabus_node_id?:string|null};
+export type SyllabusLink = {paper:string;topic:string;relevance:string;subject?:string};
+export type StudyIssue = {id:string;title:string;url:string;published:string;source:string;topics:string[];whyInNews:string;summary:string[];syllabus:SyllabusLink[];gsPaper?:'GS1'|'GS2'|'GS3'|'GS4'|'Prelims'|'Essay';subject?:string;whyMatters?:string;keywords?:string[];cardSummary?:string;kind?:string;priority?:number;syllabus_node_id?:string|null};
 export type StudyArchive = {generatedAt:string;range:{start:string;end:string};selection:string;months:Array<{id:string;partial:boolean;items:StudyIssue[]}>;[key:string]:unknown};
 const indiaCalendar = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'});
 export const indiaDate = (date = new Date()) => indiaCalendar.format(date);
+
+const paperNames = {
+  GSI: 'GS1', GS1: 'GS1', GSII: 'GS2', GS2: 'GS2',
+  GSIII: 'GS3', GS3: 'GS3', GSIV: 'GS4', GS4: 'GS4',
+  PRELIMS: 'Prelims', ESSAY: 'Essay',
+} as const;
+
+export function currentAffairsCardFields(issue: StudyIssue) {
+  const primary = issue.syllabus?.[0];
+  const paper = (issue.gsPaper || primary?.paper || '').toUpperCase().replace(/\s+/g, '');
+  const gsPaper = paperNames[paper as keyof typeof paperNames] ?? 'Prelims';
+  const subject = issue.subject?.trim() || primary?.subject || issue.topics?.[0] || 'General Studies';
+  const why = issue.whyMatters?.trim() || primary?.relevance ||
+    `Use this story to revise ${subject} and connect it to the UPSC syllabus.`;
+  const firstSentence = why.split(/(?<=[.!?])\s+(?=[A-Z])/)[0];
+  const whyMatters = /[.!?]$/.test(firstSentence) ? firstSentence : firstSentence + '.';
+  const keywords = new Map<string, string>();
+  for (const term of [...(issue.keywords ?? []), ...(issue.topics ?? []),
+    ...(issue.syllabus ?? []).map(link => link.subject), ...(primary?.topic?.split(/,|\band\b|:/) ?? []),
+    subject, gsPaper, issue.source]) {
+    const value = term?.trim();
+    if (value && !keywords.has(value.toLowerCase())) keywords.set(value.toLowerCase(), value);
+  }
+  return {
+    gsPaper, subject, whyMatters,
+    keywords: [...keywords.values()].slice(0, 3),
+    cardSummary: issue.cardSummary?.trim() || issue.summary?.slice(0, 2).join(' ').trim() ||
+      (issue.whyInNews === 'Read the source release for details of this development.' ? issue.title : issue.whyInNews) ||
+      issue.title,
+  };
+}
 
 const rules:Array<{re:RegExp;link:SyllabusLink}> = [
   {re:/constitution|supreme court|high court|parliament|federalism|electoral|election commission|judicial|governor|law commission|tribunal|judgment|judgement/i,link:{paper:'GS II',subject:'polity',topic:'Constitution, Parliament, judiciary and federal relations',relevance:'Connect the reported issue to institutional powers, constitutional checks, accountability and Centre-State relations. The syllabus connection is a study interpretation.'}},
@@ -69,7 +100,7 @@ export function mergeCurrentArchive(archive:StudyArchive, live:StudyIssue[], tod
   const start=startDate.toISOString().slice(0,10),records=new Map<string,StudyIssue>();
   // Curated explanations take precedence over feed extracts for the same source URL.
   for(const item of [...live,...archive.months.flatMap(month=>month.items)]){
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(item.published)||item.published<start||item.published>today||!item.syllabus.length)continue;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(item.published)||item.published<start||item.published>today||(!item.syllabus.length&&!item.gsPaper))continue;
     const parsedDate=new Date(item.published+'T00:00:00Z');if(!Number.isFinite(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==item.published)continue;
     let url:URL;try{url=new URL(item.url);}catch{continue;}
     if(url.protocol!=='https:')continue;

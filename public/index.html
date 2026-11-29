@@ -12,8 +12,9 @@
     <link rel="stylesheet" href="/readability.css?v=20261025-3" />
     <link rel="stylesheet" href="/welcome.css?v=20261129-preview" />
     <script src="/welcome.js?v=20261129-public" defer></script>
-    <script src="/current-affairs-briefs.js?v=20261129-preview" defer></script>
-    <script src="/homepage-preview.js?v=20261129-preview" defer></script>
+    <link rel="stylesheet" href="/current-affairs-page.css?v=20261129-shared" />
+    <script src="/current-affairs-page.js?v=20261129-shared" defer></script>
+    <script src="/homepage-preview.js?v=20261129-shared" defer></script>
   </head>
   <body class="landing">
     <header class="landing-header">
@@ -31,17 +32,27 @@
           <figure class="welcome-stage">
             <img src="/images/upsc-prep-diorama.webp" alt="An Indian civil-services aspirant studying at a desk with a globe and Parliament in the background." width="1000" height="750" fetchpriority="high" decoding="async" />
             <ul class="welcome-orbit" aria-label="UPSC subjects">
-              <li>History</li><li>Polity</li><li>Geography</li><li>Economy</li><li>Environment</li><li>Ethics</li>
+              <li><a href="/subjects/history">History</a></li><li><a href="/subjects/polity">Polity</a></li><li><a href="/subjects/geography">Geography</a></li><li><a href="/subjects/economy">Economy</a></li><li><a href="/subjects/environment">Environment</a></li><li><a href="/subjects/ethics">Ethics</a></li>
             </ul>
           </figure>
         </div>
       </section>
       <div class="landing-sections">
-        <section id="today-affairs" aria-labelledby="today-affairs-title">
-          <h2 id="today-affairs-title">Today's Current Affairs</h2>
-          <div class="public-ca-tools" aria-label="Filter current affairs"><label>GS paper <select id="public-ca-paper"><option value="">All papers</option><option>GS1</option><option>GS2</option><option>GS3</option><option>GS4</option><option>Prelims</option><option>Essay</option></select></label><label>Subject <select id="public-ca-subject"><option value="">All subjects</option></select></label><label>Date from <input id="public-ca-from" type="date"></label><label>Date to <input id="public-ca-to" type="date"></label><label class="public-ca-search">Search <input id="public-ca-search" type="search" placeholder="Search headlines and facts"></label></div>
-          <div id="public-briefs" class="public-briefs"></div>
-          <p><a class="public-ca-more" href="/current-affairs">Explore all current affairs &rarr;</a></p>
+        <section id="today-affairs" data-affairs="preview" aria-labelledby="today-affairs-title">
+          <h2 id="today-affairs-title" data-affairs-title>Latest current affairs</h2>
+          <form class="ca-page-filters" data-affairs-filters aria-label="Filter current affairs">
+            <fieldset disabled>
+              <label class="ca-filter-search">Search<input name="query" type="search" placeholder="Search headlines, sources or revision keywords"></label>
+              <label>GS paper<select name="paper"><option value="">All papers</option><option>GS1</option><option>GS2</option><option>GS3</option><option>GS4</option><option>Prelims</option><option>Essay</option></select></label>
+              <label>Subject<select name="subject"><option value="">All subjects</option></select></label>
+              <label>From<input name="from" type="date"></label>
+              <label>To<input name="to" type="date"></label>
+            </fieldset>
+          </form>
+          <p class="ca-page-count" data-affairs-count role="status"></p>
+          <div class="ca-page-grid" data-affairs-list><p class="ca-page-loading">Loading current affairs…</p></div>
+          <button class="ca-load-more" type="button" data-affairs-more hidden>Show more stories</button>
+          <p><a class="public-ca-more" href="/current-affairs">Explore all current affairs</a></p>
         </section>
         <section id="sample-prelims" aria-labelledby="sample-prelims-title">
           <h2 id="sample-prelims-title">Sample Prelims quiz</h2>
@@ -62,7 +73,7 @@
             <li><h3>Notes</h3><p>Subject-wise lessons organised around the syllabus.</p></li>
             <li><h3>Current Affairs</h3><p>Source-linked briefs with Prelims facts and Mains questions.</p></li>
             <li><h3>Prelims Mocks</h3><p>Timed papers with scoring and answer explanations.</p></li>
-            <li><h3>Mains Practice</h3><p>Practise writing and review your answer structure.</p></li>
+            <li><h3><a href="/mains">Mains Practice</a></h3><p>Practise writing and review your answer structure.</p></li>
             <li><h3>Progress Tracking</h3><p>Track saved attempts and topics to revisit.</p></li>
           </ul>
         </section>

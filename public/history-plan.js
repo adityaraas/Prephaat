@@ -15,6 +15,8 @@ const HistoryPlan = (() => {
     if (!root) return;
     let flashcardIndex = 0;
     let flashcardRevealed = false;
+    let revisionOpen = false;
+    let revisionEra;
     try {
       const data = await load(subject);
       const title = data.title || 'History';
@@ -44,7 +46,7 @@ const HistoryPlan = (() => {
         root.innerHTML = `<section class="intro"><div><p class="eyebrow">${esc(title.toUpperCase())} STUDY ROOM</p><h1>${data.headline ? esc(data.headline) : "A little history.<br>A clearer picture, every day."}</h1><p>${esc(data.intro || "Ancient foundations to the freedom struggle. Read, recall and practise in a focused 60-day course.")}</p></div><div class="progress-box"><strong id="progress-count">${completed.size}<span> / 60 days</span></strong><progress aria-label="Days completed" max="60" value="${completed.size}"></progress><p>About 2 hours per day</p></div></section>
           <nav class="periods" aria-label="${esc(title)} study blocks">${data.segments.map((s,i) => `<button type="button" data-period="${s.id}" aria-pressed="${s.id === segment.id}"><span>${typeof SiteTheme !== 'undefined' ? SiteTheme.icon(s.icon || (s.id === 'ancient' ? 'history' : s.id)) : `0${i+1}`}</span><strong>${esc(s.title)}${subject === "history" ? " History" : ""}</strong><small>Days ${s.days[0].day}–${s.days.at(-1).day}</small></button>`).join('')}</nav>
           ${subject === 'history' ? '<div id="history-source-material"></div>' : subject === 'polity' ? '<div id="polity-source-material"></div>' : ''}<div class="study-layout"><aside class="day-panel"><p class="eyebrow">${esc(segment.title)} · ${segment.days.length} DAYS</p><h2>Your daily chapters</h2><nav class="day-list" aria-label="Study days">${segment.days.map(d => `<button type="button" data-day="${d.day}" ${d.day === day ? 'aria-current="step"' : ''}><span class="day-number">${completed.has(d.day) ? '✓' : String(d.day).padStart(2,'0')}</span><span>${esc(d.topic)}${completed.has(d.day) ? '<small>Completed</small>' : ''}</span></button>`).join('')}</nav><p class="save-note" id="save-status">${storageAvailable ? 'Progress saved on this browser and device.' : 'Browser storage unavailable. Progress lasts only for this visit.'}</p></aside>
-          <div class="lesson-column"><article class="lesson" aria-labelledby="lesson-title"><p class="eyebrow">DAY ${day} / 60 · ${esc(segment.title).toUpperCase()}${subject === "history" ? " HISTORY" : ""}</p><h2 id="lesson-title" tabindex="-1">${esc(lesson.topic)}</h2><p class="lesson-deck">${esc(segment.description)}</p><div class="routine"><span>60 min · Read</span><span>25 min · Notes</span><span>25 min · Practice</span><span>10 min · Recall</span></div>
+          <div class="lesson-column">${subject === 'history' ? `<details class="history-revision" data-course-revision ${revisionOpen ? 'open' : ''}><summary>History revision tables and timelines</summary><div data-revision-content></div></details>` : ''}<article class="lesson" aria-labelledby="lesson-title"><p class="eyebrow">DAY ${day} / 60 · ${esc(segment.title).toUpperCase()}${subject === "history" ? " HISTORY" : ""}</p><h2 id="lesson-title" tabindex="-1">${esc(lesson.topic)}</h2><p class="lesson-deck">${esc(segment.description)}</p><div class="routine"><span>60 min · Read</span><span>25 min · Notes</span><span>25 min · Practice</span><span>10 min · Recall</span></div>
           <h3>01 / Study material</h3><p class="note-label">${lesson.studyWords}+ words of on-page explanations, plus comparisons, terms and practice. Original study notes aligned with your reading plan.</p><h4 class="quick-recap">Start here · Today’s essentials</h4>${lesson.notes.map((n,i) => `<div class="note"><span>${String(i+1).padStart(2,'0')}</span><p>${esc(n)}</p></div>`).join('')}
           ${subject === 'geography' && typeof GeographyVisuals !== 'undefined' ? GeographyVisuals.render(lesson) : ''}
           ${subject !== 'geography' && typeof StudyVisuals !== 'undefined' ? StudyVisuals.render(subject, lesson, segment) : ''}
@@ -62,6 +64,22 @@ const HistoryPlan = (() => {
         if (subject === 'history' && typeof HistorySource !== 'undefined') HistorySource.mount(root.querySelector('#history-source-material'), segment.id);
         if (subject === 'polity' && typeof HistorySource !== 'undefined') HistorySource.mount(root.querySelector('#polity-source-material'), 'polity');
         if (subject === 'history' && typeof HistorySource !== 'undefined' && HistorySource.mountLesson) HistorySource.mountLesson(root.querySelector('#history-lesson-pictures'), lesson);
+        const revision = root.querySelector('[data-course-revision]');
+        if (revision && typeof HistoryRevision !== 'undefined') {
+          const content = revision.querySelector('[data-revision-content]');
+          function loadRevision() {
+            if (!content.hasChildNodes()) HistoryRevision.mount(content, revisionEra ?? segment.id);
+          }
+          if (revision.open) loadRevision();
+          revision.addEventListener('toggle', () => {
+            if (!revision.isConnected) return;
+            revisionOpen = revision.open;
+            if (revisionOpen) loadRevision();
+          });
+          revision.addEventListener('change', event => {
+            if (event.target.matches('[data-era]')) revisionEra = event.target.value;
+          });
+        }
         if (focus) root.querySelector('#lesson-title').focus();
         if (typeof StudyEmphasis !== 'undefined') StudyEmphasis.highlight(root);
       };

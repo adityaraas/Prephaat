@@ -1,0 +1,74 @@
+[
+  {
+    "paper": "GS1", "topic": "Urbanisation",
+    "prompt": "How can Indian cities reduce the vulnerability of informal workers to extreme heat? Discuss the role of local governments.",
+    "outline": {
+      "intro": "Explain why outdoor and informal workers face high heat exposure and have limited control over working hours or conditions.",
+      "body": ["Map exposure by occupation and neighbourhood so warnings reach outdoor workers and settlements with little shade.", "Combine drinking-water points, shaded rest areas and cool public spaces with rescheduled work during peak heat.", "Coordinate municipal agencies, employers and worker organisations, and track heat illness and access to relief."],
+      "conclusion": "Frame heat protection as a routine municipal service and an occupational safety priority."
+    }
+  },
+  {
+    "paper": "GS2", "topic": "Local governance",
+    "prompt": "Assess how predictable fiscal transfers and stronger own-source revenues can improve municipal service delivery in India. What safeguards would make these reforms equitable?",
+    "outline": {
+      "intro": "Link local responsibilities under the municipal governance framework to the need for predictable revenue.",
+      "body": ["Explain how predictable transfers allow municipalities to plan maintenance and multi-year investments.", "Discuss how updated property rolls, better collection and transparent user charges can support local accountability.", "Use equalisation transfers and lifeline tariffs to protect low-income households and municipalities with weak tax bases.", "Connect financial autonomy to audited accounts, published service standards and public budget scrutiny."],
+      "conclusion": "Pair stable intergovernmental funding with local revenue reform and measurable service outcomes."
+    }
+  },
+  {
+    "paper": "GS3", "topic": "Agriculture and water",
+    "prompt": "Explain why improving irrigation efficiency alone may fail to reduce groundwater depletion. Suggest two complementary policy measures.",
+    "outline": {
+      "intro": "Distinguish water applied per hectare from total groundwater extraction across an aquifer.",
+      "body": ["Explain rebound effects when lower water use per hectare encourages expansion of irrigated land or water-intensive crops.", "Recommend crop diversification backed by market access and incentives suited to local water availability.", "Recommend community water budgeting and monitoring at the aquifer scale, with extraction rules based on recharge."],
+      "conclusion": "Measure success through changes in extraction and groundwater levels alongside productivity."
+    }
+  },
+  {
+    "paper": "GS4", "topic": "Public-service ethics",
+    "prompt": "You oversee relief distribution after a flood. A senior official asks you to prioritise a politically influential locality while isolated villages report urgent needs. Identify the ethical issues and explain your course of action.",
+    "outline": {
+      "intro": "Identify the conflict between external pressure, impartiality and the duty to prevent avoidable harm.",
+      "body": ["Verify needs rapidly using field reports and prioritise by vulnerability, urgency and access.", "Explain objective allocation criteria to the senior official and record instructions and decisions.", "Send teams to isolated villages while maintaining minimum support elsewhere and providing public status updates.", "Use lawful escalation if pressure persists and arrange a grievance and audit mechanism."],
+      "conclusion": "Ground the decision in humane, transparent and reviewable relief allocation."
+    }
+  },
+  {
+    "paper": "GS1", "topic": "Indian society",
+    "prompt": "Explain how internal migration can change gender roles in both sending and receiving communities in India.",
+    "outline": {
+      "intro": "Distinguish migration experiences by who moves, for what work and whether households move together.",
+      "body": ["Discuss how migration can shift household decision-making and unpaid work in sending communities.", "Explain how paid work and access to networks can expand agency for migrant women while insecure employment can intensify exploitation.", "Contrast outcomes by class, caste, age and access to documentation, childcare and housing."],
+      "conclusion": "Connect migration policy to portable services and recognition of both paid and unpaid work."
+    }
+  },
+  {
+    "paper": "GS3", "topic": "Disaster management",
+    "prompt": "Examine how land-use planning and early warning can reduce urban flood risk. Discuss implementation constraints and suggest ways to address them.",
+    "outline": {
+      "intro": "Frame flood risk as the interaction between rainfall, exposed assets and vulnerability.",
+      "body": ["Use floodplain zoning, wetland protection and stormwater design to reduce exposure and improve storage.", "Connect rainfall and water-level monitoring to ward-level warnings, evacuation plans and service continuity.", "Discuss fragmented authority, informal housing pressures and maintenance gaps.", "Propose shared risk maps, accountable drainage maintenance, inclusive resettlement and regular drills."],
+      "conclusion": "Combine city planning and emergency preparedness with clear ownership of actions before and during floods."
+    }
+  },
+  {
+    "paper": "GS4", "topic": "Probity in governance",
+    "prompt": "Why is disclosure alone insufficient to manage conflicts of interest in public procurement? Explain with an example.",
+    "outline": {
+      "intro": "Define a conflict of interest as a private interest that could improperly influence an official duty.",
+      "body": ["Explain how transparency helps detection but leaves the official able to shape decisions if roles remain unchanged.", "Use a procurement panel member with family ties to a bidder as an example of disclosure followed by recusal.", "Discuss independent review, documented criteria and auditable decisions."],
+      "conclusion": "Tie disclosure to enforceable action and oversight to protect fairness and public trust."
+    }
+  },
+  {
+    "paper": "GS2", "topic": "Social justice",
+    "prompt": "Digital public services can expand access and also create new forms of exclusion. Evaluate this claim and propose safeguards for essential welfare services.",
+    "outline": {
+      "intro": "Describe the potential of digital delivery to reduce administrative friction and help people track claims.",
+      "body": ["Discuss portability, faster processing and transparent status tracking.", "Analyse barriers including weak connectivity, language, disability, device access and authentication failures.", "Provide assisted and offline channels, receipt-based exception handling and timely appeal routes.", "Track completion rates, wrongful denials and grievance resolution across user groups while minimising personal data collection."],
+      "conclusion": "Judge digital reforms by reliable access to entitlements across groups."
+    }
+  }
+]
