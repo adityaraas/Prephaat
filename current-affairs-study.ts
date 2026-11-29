@@ -1,5 +1,5 @@
 export type SyllabusLink = {paper:string;topic:string;relevance:string;subject:string};
-export type StudyIssue = {id:string;title:string;url:string;published:string;source:string;topics:string[];whyInNews:string;summary:string[];syllabus:SyllabusLink[];kind?:string;priority?:number;syllabus_node_id?:string|null};
+export type StudyIssue = {id:string;title:string;url:string;published:string;source:string;topics:string[];whyInNews:string;summary:string[];syllabus:SyllabusLink[];gsPaper?:'GS1'|'GS2'|'GS3'|'GS4'|'Prelims'|'Essay';subject?:string;whyMatters?:string;keywords?:string[];kind?:string;priority?:number;syllabus_node_id?:string|null};
 export type StudyArchive = {generatedAt:string;range:{start:string;end:string};selection:string;months:Array<{id:string;partial:boolean;items:StudyIssue[]}>;[key:string]:unknown};
 const indiaCalendar = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'});
 export const indiaDate = (date = new Date()) => indiaCalendar.format(date);

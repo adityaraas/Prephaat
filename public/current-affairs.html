@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="UPSC current affairs briefs with GS tags, revision facts and source links.">
+  <title>Current Affairs | Crack IAS</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/current-affairs-page.css?v=20261129-cards">
+  <script src="/current-affairs-page.js?v=20261129-cards" defer></script>
+</head>
+<body class="ca-page">
+  <header class="ca-page-header"><a href="/" class="ca-page-brand">← Crack IAS</a><a href="/login">Sign in</a></header>
+  <main class="ca-page-main">
+    <div class="ca-page-intro"><p class="ca-page-kicker">UPSC · BPSC · STATE PCS</p><h1 id="ca-page-title">Current affairs</h1><p>Source-linked, syllabus-mapped briefs for focused revision.</p></div>
+    <section class="ca-page-filters" aria-label="Filter current affairs">
+      <label>GS paper<select id="filter-paper"><option value="">All papers</option><option>GS1</option><option>GS2</option><option>GS3</option><option>GS4</option><option>Prelims</option><option>Essay</option></select></label>
+      <label>Subject<select id="filter-subject"><option value="">All subjects</option></select></label>
+      <label>Date from<input id="filter-from" type="date"></label>
+      <label>Date to<input id="filter-to" type="date"></label>
+      <label class="ca-filter-search">Search<input id="filter-query" type="search" placeholder="Headline, subject or revision fact"></label>
+    </section>
+    <p id="ca-count" class="ca-page-count" role="status"></p>
+    <section id="ca-list" class="ca-page-grid" aria-live="polite"><p class="ca-page-loading">Loading current affairs…</p></section>
+    <p id="ca-auth-prompt" class="ca-auth-prompt" hidden>Sign in or <a href="/signup">create an account</a> to save stories to your revision list.</p>
+  </main>
+</body>
+</html>

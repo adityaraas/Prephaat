@@ -141,7 +141,10 @@
         const rbi = host === 'rbi.org.in';
         const url = rbi ? `https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=${release}`
           : `https://www.pib.gov.in/PressReleasePage.aspx?PRID=${release}&lang=1&reg=3`;
-        return {...brief, url, source:rbi?'Reserve Bank of India':'Press Information Bureau'};
+        const paperNumber = {'GS I':'GS1','GS II':'GS2','GS III':'GS3','GS IV':'GS4'}[brief.paper] || 'Prelims';
+        return {...brief, url, source:rbi?'Reserve Bank of India':'Press Information Bureau',
+          gsPaper: paperNumber, subject: brief.topic,
+          whyMatters: brief.importance[0], keywords: brief.facts.slice(0, 3).map(([term]) => term)};
       });
   }
 

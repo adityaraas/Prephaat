@@ -60,6 +60,7 @@ const mime: Record<string, string> = {
 
 const pages: Record<string, string> = {
   "/": "index.html",
+  "/current-affairs": "current-affairs.html",
   "/login": "login.html",
   "/signup": "signup.html",
   "/home": "home.html",
@@ -689,7 +690,17 @@ const server = createServer(async (req, res) => {
     }
 
     if (req.method === "GET") {
-      const page = pages[url.pathname];
+      const dailyAffairs = url.pathname.match(/^\/current-affairs\/(\d{4}-\d{2}-\d{2})\/?$/);
+      if (url.pathname.startsWith('/current-affairs/') && !dailyAffairs) {
+        send(res, 404, { error: "Not found" });
+        return;
+      }
+      const dailyDate = dailyAffairs ? new Date(`${dailyAffairs[1]}T12:00:00Z`) : null;
+      if (dailyAffairs && (!Number.isFinite(dailyDate!.getTime()) || dailyDate!.toISOString().slice(0,10) !== dailyAffairs[1])) {
+        send(res, 404, { error: "Not found" });
+        return;
+      }
+      const page = dailyAffairs ? "current-affairs.html" : pages[url.pathname];
       const filePath = page
         ? join(publicDir, page)
         : join(publicDir, url.pathname);
